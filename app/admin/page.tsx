@@ -2010,6 +2010,7 @@ export default function AdminPage() {
   // Selected Detail Modals / Control flags
   const [selectedInquiry, setSelectedInquiry] = useState<Inquiry | null>(null);
   const [inquiryAnswerText, setInquiryAnswerText] = useState<string>("");
+  const [inquiryStatusFilter, setInquiryStatusFilter] = useState<"전체" | "답변대기" | "답변완료">("전체");
 
   // Notice Creation Form states
   const [showNoticeModal, setShowNoticeModal] = useState<boolean>(false);
@@ -9784,79 +9785,142 @@ export default function AdminPage() {
           {currentMenu === "inquiry" && (
             <div className="space-y-6">
               
-              <div>
-                <h2 className="text-xl font-bold text-[#2d2026]">가맹점 1:1 AS 문의 답변 관리</h2>
-                <p className="text-xs text-[#735965] font-bold mt-1">전국의 점주들이 신청한 기기 AS, 물류 파손 등의 건에 신속하고 친절한 조치 답변을 등록합니다.</p>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h2 className="text-xl font-bold text-[#0F172A]">가맹점 1:1 AS 문의 답변 관리</h2>
+                  <p className="text-xs text-slate-500 font-bold mt-1">전국의 점주들이 신청한 기기 AS, 물류 파손 등의 건에 신속하고 친절한 조치 답변을 등록합니다.</p>
+                </div>
+
+                {/* 상태 필터 탭 */}
+                <div className="inline-flex items-center gap-1 bg-white p-1 rounded-xl shadow-2xs self-start sm:self-center">
+                  {(["전체", "답변대기", "답변완료"] as const).map((statusKey) => {
+                    const count =
+                      statusKey === "전체"
+                        ? inquiries.length
+                        : statusKey === "답변완료"
+                        ? inquiries.filter((i) => i.status === "답변완료").length
+                        : inquiries.filter((i) => i.status !== "답변완료").length;
+                    const isActive = inquiryStatusFilter === statusKey;
+                    return (
+                      <button
+                        key={statusKey}
+                        type="button"
+                        onClick={() => setInquiryStatusFilter(statusKey)}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border-0 ${
+                          isActive
+                            ? "bg-[#0F172A] text-white shadow-2xs"
+                            : "bg-transparent text-slate-500 hover:text-[#0F172A] hover:bg-slate-100"
+                        }`}
+                      >
+                        {statusKey} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               {/* Inquiries list */}
               <div className="grid grid-cols-1 gap-4">
-                {inquiries.length === 0 ? (
-                  <div className="bg-white border border-[#f2ccd7] rounded-lg p-8 text-center text-[#735965]">등록된 1:1 가맹점 문의 사항이 없습니다.</div>
-                ) : (
-                  inquiries.map((inq) => (
+                {(() => {
+                  const filteredInquiries = inquiries.filter((inq) => {
+                    if (inquiryStatusFilter === "전체") return true;
+                    if (inquiryStatusFilter === "답변완료") return inq.status === "답변완료";
+                    return inq.status !== "답변완료";
+                  });
+
+                  if (filteredInquiries.length === 0) {
+                    return (
+                      <div className="bg-white rounded-2xl p-10 text-center text-slate-400 font-bold shadow-sm">
+                        {inquiryStatusFilter === "전체"
+                          ? "등록된 1:1 가맹점 문의 사항이 없습니다."
+                          : `'${inquiryStatusFilter}' 상태의 문의 사항이 없습니다.`}
+                      </div>
+                    );
+                  }
+
+                  return filteredInquiries.map((inq) => (
                     <div 
                       key={inq.id}
-                      className="bg-white border border-[#f2ccd7] rounded-lg p-5 flex flex-col justify-between gap-4 shadow-sm"
+                      className="bg-white rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-sm"
                     >
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-bold text-[#bf3e67] tracking-wider uppercase bg-[#ffd3df] px-2 py-0.5 rounded border border-[#f2ccd7]">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-[11px] font-extrabold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-lg">
                             {inq.category}
                           </span>
-                          <span className="text-xs font-semibold text-[#735965]">접수번호: {inq.id} · 신청점포: {inq.storeName || "강남역삼점"} ({inq.date})</span>
+                          <span className="text-xs font-semibold text-slate-500">
+                            접수번호: {inq.id} · 신청점포:{" "}
+                            <span className="text-[#0F172A] font-bold">{inq.storeName || "강남역삼점"}</span> ({inq.date})
+                          </span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                          <span className={`inline-flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-1 rounded-lg ${
                             inq.status === "답변완료" 
-                              ? "bg-emerald-50 text-emerald-600 border border-emerald-200" 
-                              : "bg-[#ffd3df] text-[#bf3e67] border border-[#f2ccd7]"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200" 
+                              : "bg-amber-100 text-amber-800"
                           }`}>
+                            {inq.status === "답변완료" ? <CheckCircle2 size={12} /> : <Clock size={12} />}
                             {inq.status}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleDeleteStoreInquiry(inq._id)}
-                            className="p-1.5 rounded-lg bg-white hover:bg-red-50 text-red-500 border border-[#f2ccd7] hover:border-red-200 transition-all cursor-pointer"
+                            className="p-1.5 rounded-lg border-0 bg-slate-100 hover:bg-red-50 text-slate-400 hover:text-red-500 transition-all cursor-pointer shadow-2xs"
                             title="삭제"
                           >
-                            <Trash2 size={13} />
+                            <Trash2 size={14} />
                           </button>
                         </div>
                       </div>
 
-                      <div className="space-y-2">
-                        <h4 className="font-bold text-base text-[#2d2026] leading-tight">{inq.title}</h4>
-                        <div className="bg-[#fff1f5] border border-[#f2ccd7]/60 p-4 rounded-md">
-                          <p className="text-xs sm:text-sm text-[#2d2026] leading-relaxed whitespace-pre-wrap font-semibold">{inq.content}</p>
+                      <div className="space-y-2.5">
+                        <h4 className="font-bold text-base text-[#0F172A] leading-tight">{inq.title}</h4>
+                        <div className="bg-[#F8F9FD] border border-slate-200/80 p-4 rounded-xl">
+                          <p className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap font-medium">{inq.content}</p>
                         </div>
                       </div>
 
                       {inq.status === "답변완료" && inq.answer ? (
-                        <div className="border-t border-[#f2ccd7]/60 pt-4 space-y-2">
-                          <span className="text-[10px] font-bold text-emerald-600 tracking-wider uppercase bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 w-fit block">
-                            작성된 본사 답변
-                          </span>
-                          <div className="bg-[#fff9fb] border border-[#f2ccd7] p-4 rounded-md">
-                            <p className="text-xs sm:text-sm text-[#2d2026] leading-relaxed whitespace-pre-wrap font-medium">{inq.answer}</p>
+                        <div className="border-t border-slate-100 pt-4 space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
+                              <CheckCircle2 size={12} />
+                              작성된 본사 답변
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedInquiry(inq);
+                                setInquiryAnswerText(inq.answer || "");
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[11px] font-bold transition-colors cursor-pointer border-0"
+                            >
+                              <Edit size={12} />
+                              답변 수정
+                            </button>
+                          </div>
+                          <div className="bg-emerald-50/50 border border-emerald-200/80 p-4 rounded-xl">
+                            <p className="text-xs sm:text-sm text-[#0F172A] leading-relaxed whitespace-pre-wrap font-medium">{inq.answer}</p>
                           </div>
                         </div>
                       ) : (
-                        <div className="border-t border-[#f2ccd7]/60 pt-4 space-y-3">
+                        <div className="border-t border-slate-100 pt-4 flex items-center justify-end">
                           <button
+                            type="button"
                             onClick={() => {
                               setSelectedInquiry(inq);
                               setInquiryAnswerText("");
                             }}
-                            className="px-4 py-2.5 rounded-lg bg-[#f25f8a] hover:bg-[#df4977] text-white text-xs font-bold transition-all shadow-sm w-fit"
+                            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#FED422] hover:bg-[#e5be1f] text-[#0F172A] text-xs font-black transition-all shadow-2xs cursor-pointer border-0"
                           >
-                            AS 및 문의 공식 답변 달기 ✍
+                            <MessageSquare size={14} />
+                            AS 및 문의 공식 답변 달기
                           </button>
                         </div>
                       )}
                     </div>
-                  ))
-                )}
+                  ));
+                })()}
               </div>
 
             </div>
