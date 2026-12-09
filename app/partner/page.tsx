@@ -2980,7 +2980,7 @@ export default function PartnerPortalPage() {
           onClick={() => setSelectedSettlement(null)}
         >
           <div 
-            className="w-full max-w-2xl bg-white border border-neutral-200 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] text-slate-900"
+            className="w-full max-w-3xl bg-white border border-neutral-200 rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] text-slate-900"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="p-4 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
@@ -3021,40 +3021,42 @@ export default function PartnerPortalPage() {
                 </div>
               </div>
 
-              <table className="w-full text-left border-collapse border border-slate-300">
-                <thead>
-                  <tr className="bg-slate-100 border-b border-slate-300 font-bold">
-                    <th className="p-2.5 border-r border-slate-300">정산 항목</th>
-                    <th className="p-2.5 border-r border-slate-300 text-right">수량 (박스)</th>
-                    <th className="p-2.5 border-r border-slate-300 text-right">지급 단가</th>
-                    <th className="p-2.5 text-right">정산 금액 (VAT포함)</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="border-b border-slate-200">
-                    <td className="p-2.5 border-r border-slate-300 font-bold">
-                      유치 가맹점 패스트리 생지 주문 수수료
-                    </td>
-                    <td className="p-2.5 border-r border-slate-300 text-right font-bold tabular-nums">
-                      {selectedSettlement.boxCount} 박스
-                    </td>
-                    <td className="p-2.5 border-r border-slate-300 text-right tabular-nums">
-                      {(selectedSettlement.commissionUnit || 8000).toLocaleString()}원
-                    </td>
-                    <td className="p-2.5 text-right font-black text-sm tabular-nums">
-                      {(selectedSettlement.commissionAmount || 0).toLocaleString()}원
-                    </td>
-                  </tr>
-                  <tr className="bg-slate-50 font-bold">
-                    <td colSpan={3} className="p-2.5 border-r border-slate-300 text-right">
-                      최종 실지급액
-                    </td>
-                    <td className="p-2.5 text-right font-black text-rose-600 text-base tabular-nums">
-                      {(selectedSettlement.commissionAmount || 0).toLocaleString()}원
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+              <div className="rounded-xl border border-slate-300 overflow-x-auto">
+                <table className="w-full !min-w-0 text-left border-collapse">
+                  <thead>
+                    <tr className="bg-slate-100 border-b border-slate-300 font-bold">
+                      <th className="p-2.5 border-r border-slate-300">정산 항목</th>
+                      <th className="p-2.5 border-r border-slate-300 text-right whitespace-nowrap">수량 (박스)</th>
+                      <th className="p-2.5 border-r border-slate-300 text-right whitespace-nowrap">지급 단가</th>
+                      <th className="p-2.5 text-right whitespace-nowrap">정산 금액 (VAT포함)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr className="border-b border-slate-200">
+                      <td className="p-2.5 border-r border-slate-300 font-bold">
+                        유치 가맹점 패스트리 생지 주문 수수료
+                      </td>
+                      <td className="p-2.5 border-r border-slate-300 text-right font-bold tabular-nums whitespace-nowrap">
+                        {selectedSettlement.boxCount} 박스
+                      </td>
+                      <td className="p-2.5 border-r border-slate-300 text-right tabular-nums whitespace-nowrap">
+                        {(selectedSettlement.commissionUnit || 8000).toLocaleString()}원
+                      </td>
+                      <td className="p-2.5 text-right font-black text-sm tabular-nums whitespace-nowrap">
+                        {(selectedSettlement.commissionAmount || 0).toLocaleString()}원
+                      </td>
+                    </tr>
+                    <tr className="bg-slate-50 font-bold">
+                      <td colSpan={3} className="p-2.5 border-r border-slate-300 text-right">
+                        최종 실지급액
+                      </td>
+                      <td className="p-2.5 text-right font-black text-rose-600 text-base tabular-nums whitespace-nowrap">
+                        {(selectedSettlement.commissionAmount || 0).toLocaleString()}원
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
 
               <div className="space-y-1 text-slate-500 text-[11px] leading-relaxed pt-2">
                 <p>• 본 정산 명세서는 유치 가맹점의 실시간 자재 발주 시스템 기록을 근거로 작성되었습니다.</p>

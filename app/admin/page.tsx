@@ -15800,7 +15800,7 @@ export default function AdminPage() {
           onClick={() => setSelectedSettlementForModal(null)}
         >
           <div 
-            className="w-full max-w-2xl bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col font-sans text-slate-900 my-auto"
+            className="w-full max-w-3xl bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col font-sans text-slate-900 my-auto"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
@@ -15853,14 +15853,14 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 overflow-hidden">
-                  <table className="w-full text-left border-collapse">
+                <div className="rounded-xl border border-slate-200 overflow-x-auto">
+                  <table className="w-full !min-w-0 text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-100/80 border-b border-slate-200 font-bold text-slate-700">
                         <th className="p-3 border-r border-slate-200">정산 항목</th>
-                        <th className="p-3 border-r border-slate-200 text-right">수량 (박스)</th>
-                        <th className="p-3 border-r border-slate-200 text-right">지급 단가</th>
-                        <th className="p-3 text-right">정산 금액 (VAT포함)</th>
+                        <th className="p-3 border-r border-slate-200 text-right whitespace-nowrap">수량 (박스)</th>
+                        <th className="p-3 border-r border-slate-200 text-right whitespace-nowrap">지급 단가</th>
+                        <th className="p-3 text-right whitespace-nowrap">정산 금액 (VAT포함)</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -15868,13 +15868,13 @@ export default function AdminPage() {
                         <td className="p-3 border-r border-slate-200 font-medium text-slate-800">
                           유치 가맹점 패스트리 생지 주문 수수료
                         </td>
-                        <td className="p-3 border-r border-slate-200 text-right font-mono font-bold text-slate-800">
+                        <td className="p-3 border-r border-slate-200 text-right font-mono font-bold text-slate-800 whitespace-nowrap">
                           {selectedSettlementForModal.boxCount} 박스
                         </td>
-                        <td className="p-3 border-r border-slate-200 text-right font-mono font-medium text-slate-700">
+                        <td className="p-3 border-r border-slate-200 text-right font-mono font-medium text-slate-700 whitespace-nowrap">
                           {(selectedSettlementForModal.commissionUnit || 8000).toLocaleString()}원
                         </td>
-                        <td className="p-3 text-right font-black font-mono text-sm text-slate-900">
+                        <td className="p-3 text-right font-black font-mono text-sm text-slate-900 whitespace-nowrap">
                           {(selectedSettlementForModal.commissionAmount || 0).toLocaleString()}원
                         </td>
                       </tr>
@@ -15882,7 +15882,7 @@ export default function AdminPage() {
                         <td colSpan={3} className="p-3 border-r border-slate-200 text-right text-slate-800">
                           최종 정산 합계액
                         </td>
-                        <td className="p-3 text-right font-black text-rose-600 text-base font-mono">
+                        <td className="p-3 text-right font-black text-rose-600 text-base font-mono whitespace-nowrap">
                           {(selectedSettlementForModal.commissionAmount || 0).toLocaleString()}원
                         </td>
                       </tr>
