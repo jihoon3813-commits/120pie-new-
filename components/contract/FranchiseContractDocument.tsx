@@ -904,7 +904,7 @@ export const FranchiseContractDocument: React.FC<FranchiseContractDocumentProps>
                 <tr className="border-b border-slate-100">
                   <td className="p-2 border-r border-slate-200 font-bold text-slate-800">오픈교육</td>
                   <td className="p-2 border-r border-slate-200 text-center text-slate-600">오픈 전</td>
-                  <td className="p-2 text-right pr-3 font-bold text-slate-900">{formatMoney(contract.eduOpenFee ?? contract.depositEduFee)} 원 (최초가맹금에 포함)</td>
+                  <td className="p-2 text-right pr-3 font-bold text-slate-900">{formatMoney(contract.depositEduFee ?? contract.eduOpenFee)} 원 (최초가맹금에 포함)</td>
                 </tr>
                 <tr className="border-b border-slate-100">
                   <td className="p-2 border-r border-slate-200 font-bold text-slate-800">신입교육</td>
@@ -928,7 +928,7 @@ export const FranchiseContractDocument: React.FC<FranchiseContractDocumentProps>
                 <span className="text-[10px] text-slate-400">실시시기 : 오픈 전</span>
               </div>
               <div className="text-right">
-                <span className="font-black text-slate-900 block">{formatMoney(contract.eduOpenFee ?? contract.depositEduFee)} 원</span>
+                <span className="font-black text-slate-900 block">{formatMoney(contract.depositEduFee ?? contract.eduOpenFee)} 원</span>
                 <span className="text-[9.5px] text-slate-400 block">(최초가맹금에 포함)</span>
               </div>
             </div>

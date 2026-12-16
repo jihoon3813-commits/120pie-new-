@@ -1503,8 +1503,11 @@ export default function AdminPage() {
         const s = updated.depositSupportFee === "" ? 0 : Number(updated.depositSupportFee);
         const g = updated.depositGuaranteeFee === "" ? 0 : Number(updated.depositGuaranteeFee);
         updated.depositTotalFee = m + e + s + g;
-        // Keep initialFranchiseFee in sync with deposit fees
+        // Keep initialFranchiseFee and eduOpenFee in sync with deposit fees
         updated.initialFranchiseFee = m + e + s;
+        if (field === "depositEduFee") {
+          updated.eduOpenFee = valueToSave;
+        }
       }
       return updated;
     });
@@ -1567,6 +1570,9 @@ export default function AdminPage() {
         const g = field === "depositGuaranteeFee" ? val : (prev.depositGuaranteeFee === "" ? 0 : Number(prev.depositGuaranteeFee));
         updated.depositTotalFee = m + e + s + g;
         updated.initialFranchiseFee = m + e + s;
+        if (field === "depositEduFee") {
+          updated.eduOpenFee = val;
+        }
       }
       return updated;
     });
@@ -1609,7 +1615,7 @@ export default function AdminPage() {
       depositTotalFee: selectedContract.depositTotalFee,
       royaltyFee: selectedContract.royaltyFee,
       guaranteeFee: selectedContract.guaranteeFee,
-      eduOpenFee: selectedContract.eduOpenFee,
+      eduOpenFee: selectedContract.depositEduFee ?? selectedContract.eduOpenFee,
       eduNewFee: selectedContract.eduNewFee,
       initialSupplyFee: selectedContract.initialSupplyFee,
       reFranchiseFee: selectedContract.reFranchiseFee,
@@ -1790,7 +1796,7 @@ export default function AdminPage() {
       ),
       royaltyFee: sanitizeNumber(contractForm.royaltyFee),
       guaranteeFee: sanitizeNumber(contractForm.guaranteeFee),
-      eduOpenFee: sanitizeNumber(contractForm.eduOpenFee),
+      eduOpenFee: sanitizeNumber(contractForm.depositEduFee),
       eduNewFee: sanitizeNumber(contractForm.eduNewFee),
       initialSupplyFee: sanitizeNumber(contractForm.initialSupplyFee),
       reFranchiseFee: sanitizeNumber(contractForm.reFranchiseFee),
