@@ -4,6 +4,7 @@ import React, { useEffect } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import AdLandingClient from "@/app/ad/AdLandingClient";
+import PieV4LandingClient from "@/app/landing-ad-v4/PieV4LandingClient";
 import Link from "next/link";
 
 class ClonedLandingErrorBoundary extends React.Component<
@@ -116,17 +117,19 @@ function ClonedLandingClientInner({ slug }: { slug: string }) {
     );
   }
 
-  return (
-    <AdLandingClient
-      landingConfig={{
-        _id: String(landingPage._id),
-        slug: landingPage.slug,
-        title: landingPage.title,
-        channel: landingPage.channel,
-        utmSource: landingPage.utmSource,
-        utmMedium: landingPage.utmMedium,
-        utmCampaign: landingPage.utmCampaign,
-      }}
-    />
-  );
+  const landingConfig = {
+    _id: String(landingPage._id),
+    slug: landingPage.slug,
+    title: landingPage.title,
+    channel: landingPage.channel,
+    utmSource: landingPage.utmSource,
+    utmMedium: landingPage.utmMedium,
+    utmCampaign: landingPage.utmCampaign,
+  };
+
+  if (landingPage.templateKey === "landing-ad-v4") {
+    return <PieV4LandingClient landingConfig={landingConfig} />;
+  }
+
+  return <AdLandingClient landingConfig={landingConfig} />;
 }

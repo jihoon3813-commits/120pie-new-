@@ -353,4 +353,20 @@ export default defineSchema({
     .index("by_parentId", ["parentId"])
     .index("by_channel", ["channel"])
     .index("by_isBase", ["isBase"]),
+  pieV4Copy: defineTable({
+    configKey: v.string(), // e.g. "landing-ad-v4" or cloned landing slug
+    rev: v.number(),
+    current: v.string(), // JSON string of Edits
+    previous: v.string(), // JSON string of previous Edits
+    modified: v.number(), // timestamp ms
+  }).index("by_configKey", ["configKey"]),
+  pieV4Media: defineTable({
+    configKey: v.string(), // e.g. "landing-ad-v4" or cloned landing slug
+    slot: v.string(),
+    storageId: v.id("_storage"),
+    mimeType: v.optional(v.string()),
+    details: v.string(), // JSON string of store metadata (store/address/quote/period1/period2/before/after)
+    updatedAt: v.number(),
+  }).index("by_configKey", ["configKey"])
+    .index("by_configKey_and_slot", ["configKey", "slot"]),
 });

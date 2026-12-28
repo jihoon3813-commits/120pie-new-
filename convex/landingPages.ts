@@ -45,35 +45,59 @@ export const getBySlug = query({
 export const ensureDefaultBase = mutation({
   args: {},
   handler: async (ctx) => {
-    const existing = await ctx.db
+    const now = getKstNowString();
+    let existingAd = await ctx.db
       .query("landingPages")
       .withIndex("by_slug", (q) => q.eq("slug", "landing-ad"))
       .unique();
 
-    if (existing) {
-      return existing._id;
+    if (!existingAd) {
+      const id = await ctx.db.insert("landingPages", {
+        slug: "landing-ad",
+        title: "기본 광고 랜딩 (우리 동네 디저트, 내가 먼저)",
+        templateKey: "landing-ad",
+        isBase: true,
+        channel: "direct",
+        campaignName: "기본 대표 랜딩페이지",
+        utmSource: "direct",
+        utmMedium: "landing",
+        utmCampaign: "base_landing_ad",
+        customTitle: "우리 동네 디저트, 내가 먼저 | 120PIE 샵인샵",
+        customDescription: "120PIE 샵인샵 상담 랜딩페이지 — 지역 선점 창업 솔루션",
+        memo: "기본 광고 랜딩페이지 (/landing-ad). 이 페이지를 복제하여 광고 채널별 전용 추적 링크를 생성할 수 있습니다.",
+        isActive: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+      existingAd = await ctx.db.get(id);
     }
 
-    const now = getKstNowString();
-    const id = await ctx.db.insert("landingPages", {
-      slug: "landing-ad",
-      title: "기본 광고 랜딩 (우리 동네 디저트, 내가 먼저)",
-      templateKey: "landing-ad",
-      isBase: true,
-      channel: "direct",
-      campaignName: "기본 대표 랜딩페이지",
-      utmSource: "direct",
-      utmMedium: "landing",
-      utmCampaign: "base_landing_ad",
-      customTitle: "우리 동네 디저트, 내가 먼저 | 120PIE 샵인샵",
-      customDescription: "120PIE 샵인샵 상담 랜딩페이지 — 지역 선점 창업 솔루션",
-      memo: "기본 광고 랜딩페이지 (/landing-ad). 이 페이지를 복제하여 광고 채널별 전용 추적 링크를 생성할 수 있습니다.",
-      isActive: true,
-      createdAt: now,
-      updatedAt: now,
-    });
+    const existingV4 = await ctx.db
+      .query("landingPages")
+      .withIndex("by_slug", (q) => q.eq("slug", "landing-ad-v4"))
+      .unique();
 
-    return id;
+    if (!existingV4) {
+      await ctx.db.insert("landingPages", {
+        slug: "landing-ad-v4",
+        title: "120겹파이 샵인샵 광고 랜딩 v4",
+        templateKey: "landing-ad-v4",
+        isBase: true,
+        channel: "direct",
+        campaignName: "샵인샵 광고 랜딩 v4",
+        utmSource: "direct",
+        utmMedium: "landing",
+        utmCampaign: "base_landing_ad_v4",
+        customTitle: "120겹파이 샵인샵 | 기존 카페 디저트 매출 솔루션",
+        customDescription: "기존 카페에 바로 더하는 120겹파이 샵인샵. 월 매출 계산기, 매장 사례, 도입 비용 안내 및 무료 상담.",
+        memo: "첨부 패키지 기반 v4 광고 랜딩페이지 (/landing-ad-v4). 문구·매출 수치·사진/영상·매장 사례를 실시간 편집할 수 있습니다.",
+        isActive: true,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
+    return existingAd?._id ?? null;
   },
 });
 
@@ -243,8 +267,8 @@ export const remove = mutation({
     if (!existing) {
       throw new Error("랜딩페이지를 찾을 수 없습니다.");
     }
-    if (existing.slug === "landing-ad") {
-      throw new Error("기본 광고 랜딩페이지(/landing-ad)는 삭제할 수 없습니다.");
+    if (existing.slug === "landing-ad" || existing.slug === "landing-ad-v4") {
+      throw new Error(`기본 광고 랜딩페이지(/${existing.slug})는 삭제할 수 없습니다.`);
     }
     await ctx.db.delete(args.id);
     return true;

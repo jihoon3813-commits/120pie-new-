@@ -76,6 +76,8 @@ export async function POST(request: NextRequest) {
     if (!landingSlug) {
       if (normalizedPath === "/landing-ad" || normalizedPath === "/ad") {
         landingSlug = "landing-ad";
+      } else if (normalizedPath === "/landing-ad-v4") {
+        landingSlug = "landing-ad-v4";
       } else if (normalizedPath.startsWith("/l/")) {
         landingSlug = normalizedPath.slice(3).split("/")[0].toLowerCase() || undefined;
       }

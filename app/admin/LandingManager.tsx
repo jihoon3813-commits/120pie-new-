@@ -20,12 +20,14 @@ import {
   Plus,
   Rocket,
   Search,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   TrendingUp,
   Users,
   X,
 } from "lucide-react";
+import PieV4EditorModal from "./PieV4EditorModal";
 
 const BASE_ORIGIN = "https://120piecoffee.com";
 
@@ -76,6 +78,7 @@ function getDatesBetween(startStr: string, endStr: string): string[] {
 
 function getLandingPublicPath(slug: string): string {
   if (slug === "landing-ad") return "/landing-ad";
+  if (slug === "landing-ad-v4") return "/landing-ad-v4";
   return `/l/${slug}`;
 }
 
@@ -88,6 +91,7 @@ function deriveEventLandingSlug(ev: any): string | null {
   if (ev.landingSlug) return String(ev.landingSlug).toLowerCase();
   const p = String(ev.path || "");
   if (p === "/landing-ad" || p === "/ad") return "landing-ad";
+  if (p === "/landing-ad-v4") return "landing-ad-v4";
   if (p.startsWith("/l/")) return p.slice(3).split("/")[0].toLowerCase() || null;
   return null;
 }
@@ -160,13 +164,14 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
   const toggleLandingActive = useMutation(api.landingPages.toggleActive);
   const removeLanding = useMutation(api.landingPages.remove);
 
-  // Ensure default /landing-ad base record exists
+  // Ensure default /landing-ad and /landing-ad-v4 base records exist
   const [seeded, setSeeded] = useState(false);
   useEffect(() => {
     if (seeded) return;
     if (rawLandingPages !== undefined) {
-      const hasBase = rawLandingPages.some((p: any) => p.slug === "landing-ad");
-      if (!hasBase) {
+      const hasBaseAd = rawLandingPages.some((p: any) => p.slug === "landing-ad");
+      const hasBaseV4 = rawLandingPages.some((p: any) => p.slug === "landing-ad-v4");
+      if (!hasBaseAd || !hasBaseV4) {
         setSeeded(true);
         ensureDefaultBase().catch(() => {});
       } else {
@@ -241,10 +246,16 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
   const [cloneSource, setCloneSource] = useState<any | null>(null);
   const [editingLanding, setEditingLanding] = useState<any | null>(null);
   const [trackingDetailSlug, setTrackingDetailSlug] = useState<string | null>(null);
+  const [editorTarget, setEditorTarget] = useState<{
+    configKey: string;
+    title: string;
+    publicPath: string;
+  } | null>(null);
 
   // Form states for Create / Clone / Edit
   const [formTitle, setFormTitle] = useState("");
   const [formSlug, setFormSlug] = useState("");
+  const [formTemplateKey, setFormTemplateKey] = useState("landing-ad-v4");
   const [formChannel, setFormChannel] = useState("naver");
   const [formCampaign, setFormCampaign] = useState("");
   const [formUtmSource, setFormUtmSource] = useState("");
@@ -470,12 +481,13 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
   const openCreateModal = () => {
     setFormTitle("");
     setFormSlug("");
+    setFormTemplateKey("landing-ad-v4");
     setFormChannel("direct");
     setFormCampaign("");
     setFormUtmSource("direct");
     setFormUtmMedium("landing");
     setFormUtmCampaign("");
-    setFormCustomTitle("우리 동네 디저트, 내가 먼저 | 120PIE");
+    setFormCustomTitle("120겹파이 샵인샵 | 기존 카페 디저트 매출 솔루션");
     setFormMemo("");
     setFormIsActive(true);
     setFormError("");
@@ -485,7 +497,13 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
   const openCloneModal = (source: any) => {
     const defaultChannel = source.channel === "direct" ? "instagram" : source.channel;
     const suffix = new Date().toISOString().slice(5, 10).replace("-", "");
-    const suggestedSlug = `${source.slug === "landing-ad" ? "ad" : source.slug}-${defaultChannel}-${suffix}`;
+    const basePrefix =
+      source.slug === "landing-ad"
+        ? "ad"
+        : source.slug === "landing-ad-v4"
+          ? "v4"
+          : source.slug;
+    const suggestedSlug = `${basePrefix}-${defaultChannel}-${suffix}`;
     const chLabel = getChannelMeta(defaultChannel).label.split(" ")[0];
 
     setCloneSource(source);
@@ -521,7 +539,12 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
     setFormUtmSource(nextChannel);
     if (cloneSource) {
       const suffix = new Date().toISOString().slice(5, 10).replace("-", "");
-      const basePrefix = cloneSource.slug === "landing-ad" ? "ad" : cloneSource.slug;
+      const basePrefix =
+        cloneSource.slug === "landing-ad"
+          ? "ad"
+          : cloneSource.slug === "landing-ad-v4"
+            ? "v4"
+            : cloneSource.slug;
       const nextSlug = `${basePrefix}-${nextChannel}-${suffix}`;
       setFormSlug(nextSlug);
       setFormUtmCampaign(nextSlug);
@@ -542,7 +565,7 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
       await createLanding({
         slug: formSlug,
         title: formTitle,
-        templateKey: "landing-ad",
+        templateKey: formTemplateKey,
         isBase: true,
         channel: formChannel,
         campaignName: formCampaign || undefined,
@@ -625,8 +648,8 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
   };
 
   const handleDelete = async (lp: any) => {
-    if (lp.slug === "landing-ad") {
-      alert("기본 광고 랜딩페이지(/landing-ad)는 삭제할 수 없습니다.");
+    if (lp.slug === "landing-ad" || lp.slug === "landing-ad-v4") {
+      alert(`기본 광고 랜딩페이지(/${lp.slug})는 삭제할 수 없습니다.`);
       return;
     }
     if (!confirm(`'${lp.title}' 랜딩페이지를 삭제하시겠습니까?\n삭제 후 해당 링크(/l/${lp.slug})는 접속할 수 없게 됩니다.`)) {
@@ -701,13 +724,35 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <a
+            href="/landing-ad-v4"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-all"
+          >
+            <ExternalLink size={14} />
+            <span>v4 랜딩 열기</span>
+          </a>
+          <button
+            onClick={() =>
+              setEditorTarget({
+                configKey: "landing-ad-v4",
+                title: "120겹파이 샵인샵 광고 랜딩 v4 (기본)",
+                publicPath: "/landing-ad-v4",
+              })
+            }
+            className="px-3.5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-black inline-flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
+          >
+            <SlidersHorizontal size={14} />
+            <span>v4 문구·소재 편집</span>
+          </button>
+          <a
             href="/landing-ad"
             target="_blank"
             rel="noopener noreferrer"
             className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-all"
           >
             <ExternalLink size={14} />
-            <span>기본 랜딩 열기</span>
+            <span>기존 랜딩 열기</span>
           </a>
           <button
             onClick={openCreateModal}
@@ -1031,6 +1076,11 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
                               복제
                             </span>
                           )}
+                          {lp.templateKey === "landing-ad-v4" && (
+                            <span className="px-1.5 py-0.5 rounded-md bg-blue-600 text-white text-[10px] font-black">
+                              v4
+                            </span>
+                          )}
                           <span className="font-black text-[#0F172A] truncate">
                             {lp.title}
                           </span>
@@ -1126,6 +1176,22 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
 
                       <td className="py-3.5 px-4 text-right">
                         <div className="inline-flex items-center gap-1.5">
+                          {lp.templateKey === "landing-ad-v4" && (
+                            <button
+                              onClick={() =>
+                                setEditorTarget({
+                                  configKey: lp.slug,
+                                  title: lp.title,
+                                  publicPath,
+                                })
+                              }
+                              className="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-black inline-flex items-center gap-1 cursor-pointer"
+                              title="v4 문구·매출·사진/영상 편집"
+                            >
+                              <SlidersHorizontal size={12} />
+                              <span>편집</span>
+                            </button>
+                          )}
                           <button
                             onClick={() => openCloneModal(lp)}
                             className="px-2.5 py-1.5 rounded-lg bg-[#FED422] hover:brightness-95 text-[#0F172A] text-[11px] font-black inline-flex items-center gap-1 cursor-pointer"
@@ -1149,7 +1215,7 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
                           >
                             <Edit size={13} />
                           </button>
-                          {lp.slug !== "landing-ad" && (
+                          {lp.slug !== "landing-ad" && lp.slug !== "landing-ad-v4" && (
                             <button
                               onClick={() => handleDelete(lp)}
                               className="p-1.5 rounded-lg border border-red-200 hover:bg-red-50 text-red-500 cursor-pointer"
@@ -1192,6 +1258,29 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
               {formError && (
                 <div className="p-3 rounded-lg bg-red-50 text-red-600 font-bold">{formError}</div>
               )}
+              <div>
+                <label className="block font-black text-slate-700 mb-1">랜딩 템플릿 선택 *</label>
+                <select
+                  value={formTemplateKey}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setFormTemplateKey(next);
+                    if (next === "landing-ad-v4") {
+                      setFormCustomTitle("120겹파이 샵인샵 | 기존 카페 디저트 매출 솔루션");
+                    } else {
+                      setFormCustomTitle("우리 동네 디저트, 내가 먼저 | 120PIE");
+                    }
+                  }}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 font-bold"
+                >
+                  <option value="landing-ad-v4">
+                    120겹파이 샵인샵 v4 (문구·매출·소재 편집 지원)
+                  </option>
+                  <option value="landing-ad">
+                    기존 광고 랜딩 (우리 동네 디저트, 내가 먼저)
+                  </option>
+                </select>
+              </div>
               <div>
                 <label className="block font-black text-slate-700 mb-1">랜딩페이지 관리명 *</label>
                 <input
@@ -1425,6 +1514,29 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
               {formError && (
                 <div className="p-3 rounded-lg bg-red-50 text-red-600 font-bold">{formError}</div>
               )}
+              <div>
+                <label className="block font-black text-slate-700 mb-1">랜딩 템플릿 선택 *</label>
+                <select
+                  value={formTemplateKey}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setFormTemplateKey(next);
+                    if (next === "landing-ad-v4") {
+                      setFormCustomTitle("120겹파이 샵인샵 | 기존 카페 디저트 매출 솔루션");
+                    } else {
+                      setFormCustomTitle("우리 동네 디저트, 내가 먼저 | 120PIE");
+                    }
+                  }}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 font-bold"
+                >
+                  <option value="landing-ad-v4">
+                    120겹파이 샵인샵 v4 (문구·매출·소재 편집 지원)
+                  </option>
+                  <option value="landing-ad">
+                    기존 광고 랜딩 (우리 동네 디저트, 내가 먼저)
+                  </option>
+                </select>
+              </div>
               <div>
                 <label className="block font-black text-slate-700 mb-1">랜딩페이지 관리명 *</label>
                 <input
@@ -1718,6 +1830,16 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
             })()}
           </div>
         </div>
+      )}
+      {/* Pie V4 Content & Media Editor Modal */}
+      {editorTarget && (
+        <PieV4EditorModal
+          configKey={editorTarget.configKey}
+          title={editorTarget.title}
+          publicPath={editorTarget.publicPath}
+          onClose={() => setEditorTarget(null)}
+          onToast={onTriggerToast}
+        />
       )}
     </div>
   );

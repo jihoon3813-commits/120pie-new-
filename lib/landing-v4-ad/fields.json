@@ -1,0 +1,2661 @@
+{
+  "groups": {
+    "numbers": [
+      "매출 기준과 도입 비용",
+      "sales"
+    ],
+    "hero": [
+      "첫 화면 · 매출 예시",
+      "top"
+    ],
+    "hero2": [
+      "두 번째 배너 · 주문 금액",
+      "top"
+    ],
+    "hero3": [
+      "세 번째 배너 · 도입가",
+      "top"
+    ],
+    "day": [
+      "시간대별 판매 전략",
+      "day"
+    ],
+    "ticket": [
+      "주문 금액과 영수증",
+      "order"
+    ],
+    "rank": [
+      "매장 수와 매출 순위",
+      "cases"
+    ],
+    "rows": [
+      "TOP 10 · 지점별 일평균 매출",
+      "cases"
+    ],
+    "products": [
+      "제품 소개와 고객 후기",
+      "product"
+    ],
+    "menu": [
+      "메뉴 18종 · 이름과 설명",
+      "product"
+    ],
+    "how": [
+      "운영 방법과 설치 조건",
+      "how"
+    ],
+    "support": [
+      "본사 지원",
+      "support"
+    ],
+    "investment": [
+      "도입가와 패키지 설명",
+      "price"
+    ],
+    "calc": [
+      "매출 계산기와 안내",
+      "sales"
+    ],
+    "steps": [
+      "도입 절차",
+      "steps"
+    ],
+    "faq": [
+      "자주 묻는 질문",
+      "faq"
+    ],
+    "contacts": [
+      "상담 버튼과 마지막 화면",
+      "last"
+    ],
+    "nav": [
+      "상단 메뉴·공유 문구·출처",
+      "top"
+    ],
+    "case": [
+      "매장 사례와 POS 안내",
+      "cases"
+    ]
+  },
+  "fields": [
+    {
+      "key": "qty",
+      "label": "하루 파이 판매량 (개)",
+      "base": "20",
+      "limit": 999,
+      "group": "numbers",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "price",
+      "label": "파이 판매가 (원)",
+      "base": "4500",
+      "limit": 99999,
+      "group": "numbers",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "days",
+      "label": "월 영업일 (일)",
+      "base": "30",
+      "limit": 31,
+      "group": "numbers",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "coffee",
+      "label": "아메리카노 판매가 (원)",
+      "base": "2500",
+      "limit": 99999,
+      "group": "numbers",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "orders",
+      "label": "기존 하루 주문 수 (건)",
+      "base": "100",
+      "limit": 99999,
+      "group": "numbers",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "stores",
+      "label": "누적 개점 수 (호점)",
+      "base": "200",
+      "limit": 99999,
+      "group": "numbers",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "fee",
+      "label": "도입가 (원)",
+      "base": "4400000",
+      "limit": 999999999,
+      "group": "numbers",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "pay",
+      "label": "월 할부금 (원)",
+      "base": "100000",
+      "limit": 9999999,
+      "group": "numbers",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "months",
+      "label": "할부 기간 (개월)",
+      "base": "48",
+      "limit": 240,
+      "group": "numbers",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "batch",
+      "label": "초도 생지 수량 (개)",
+      "base": "200",
+      "limit": 50000,
+      "group": "numbers",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "layers",
+      "label": "페이스트리 겹 수",
+      "base": "120",
+      "limit": 9999,
+      "group": "numbers",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "preset0",
+      "label": "계산기 빠른 선택 1 (개)",
+      "base": "10",
+      "limit": 999,
+      "group": "numbers",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "preset1",
+      "label": "계산기 빠른 선택 2 (개)",
+      "base": "20",
+      "limit": 999,
+      "group": "numbers",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "preset2",
+      "label": "계산기 빠른 선택 3 (개)",
+      "base": "30",
+      "limit": 999,
+      "group": "numbers",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "preset3",
+      "label": "계산기 빠른 선택 4 (개)",
+      "base": "50",
+      "limit": 999,
+      "group": "numbers",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "fly",
+      "label": "파이 등장 효과",
+      "base": "on",
+      "limit": 3,
+      "group": "hero",
+      "kind": "toggle"
+    },
+    {
+      "key": "curve",
+      "label": "원형 레터링",
+      "base": "120PIE & COFFEE",
+      "limit": 24,
+      "group": "hero",
+      "kind": "text"
+    },
+    {
+      "key": "flavour1",
+      "label": "앞쪽 파이",
+      "base": "apple",
+      "limit": 24,
+      "group": "hero",
+      "kind": "pie"
+    },
+    {
+      "key": "flavour2",
+      "label": "뒤쪽 파이",
+      "base": "blue",
+      "limit": 24,
+      "group": "hero",
+      "kind": "pie"
+    },
+    {
+      "key": "s00",
+      "label": "상단 설명",
+      "base": "카페 사장님을 위한 120겹파이 샵인샵",
+      "limit": 40,
+      "group": "hero",
+      "kind": "text"
+    },
+    {
+      "key": "s01",
+      "label": "메인 문구",
+      "base": "커피 한 잔에",
+      "limit": 18,
+      "group": "hero",
+      "kind": "text"
+    },
+    {
+      "key": "s02",
+      "label": "강조 문구",
+      "base": "파이 하나 더!",
+      "limit": 18,
+      "group": "hero",
+      "kind": "text"
+    },
+    {
+      "key": "s03",
+      "label": "금액 앞 문구",
+      "base": "월",
+      "limit": 7,
+      "group": "hero",
+      "kind": "text"
+    },
+    {
+      "key": "s04",
+      "label": "금액 아래 안내",
+      "base": "하루 {판매량}개 × {판매가}원 × {영업일}일 · 비용 차감 전 매출 예시",
+      "limit": 105,
+      "group": "hero",
+      "kind": "text"
+    },
+    {
+      "key": "s05",
+      "label": "버튼",
+      "base": "우리 매장 매출 계산하기",
+      "limit": 23,
+      "group": "hero",
+      "kind": "text"
+    },
+    {
+      "key": "s10",
+      "label": "상단 설명",
+      "base": "아메리카노 한 잔에 애플파이 한 개",
+      "limit": 40,
+      "group": "hero2",
+      "kind": "text"
+    },
+    {
+      "key": "s11",
+      "label": "메인 문구",
+      "base": "커피만 팔면",
+      "limit": 18,
+      "group": "hero2",
+      "kind": "text"
+    },
+    {
+      "key": "s12",
+      "label": "강조 문구",
+      "base": "{커피값}원",
+      "limit": 18,
+      "group": "hero2",
+      "kind": "text"
+    },
+    {
+      "key": "s13",
+      "label": "금액 앞 문구",
+      "base": "함께 팔면",
+      "limit": 7,
+      "group": "hero2",
+      "kind": "text"
+    },
+    {
+      "key": "s14",
+      "label": "금액 아래 안내",
+      "base": "AK플라자 금정점 메뉴 가격으로 계산한 한 건의 주문 예시",
+      "limit": 105,
+      "group": "hero2",
+      "kind": "text"
+    },
+    {
+      "key": "s15",
+      "label": "버튼",
+      "base": "주문 금액 비교하기",
+      "limit": 23,
+      "group": "hero2",
+      "kind": "text"
+    },
+    {
+      "key": "s20",
+      "label": "상단 설명",
+      "base": "전용 머신부터 초도 재료와 조리 교육까지",
+      "limit": 40,
+      "group": "hero3",
+      "kind": "text"
+    },
+    {
+      "key": "s21",
+      "label": "메인 문구",
+      "base": "우리 카페에",
+      "limit": 18,
+      "group": "hero3",
+      "kind": "text"
+    },
+    {
+      "key": "s22",
+      "label": "강조 문구",
+      "base": "120겹파이!",
+      "limit": 18,
+      "group": "hero3",
+      "kind": "text"
+    },
+    {
+      "key": "s23",
+      "label": "금액 앞 문구",
+      "base": "도입가",
+      "limit": 7,
+      "group": "hero3",
+      "kind": "text"
+    },
+    {
+      "key": "s24",
+      "label": "금액 아래 안내",
+      "base": "파이 단일 패키지 · 본사 할인가 기준 · 부가세 포함",
+      "limit": 105,
+      "group": "hero3",
+      "kind": "text"
+    },
+    {
+      "key": "s25",
+      "label": "버튼",
+      "base": "포함 내역 확인하기",
+      "limit": 23,
+      "group": "hero3",
+      "kind": "text"
+    },
+    {
+      "key": "dayTag",
+      "label": "상단 문구",
+      "base": "120겹파이 판매 전략",
+      "limit": 60,
+      "group": "day",
+      "kind": "text"
+    },
+    {
+      "key": "dayTitle",
+      "label": "제목",
+      "base": "아침엔 한 끼로, 오후엔 디저트로",
+      "limit": 60,
+      "group": "day",
+      "kind": "text"
+    },
+    {
+      "key": "dayTheme",
+      "label": "강조 문구",
+      "base": "저녁엔 한 박스로!",
+      "limit": 60,
+      "group": "day",
+      "kind": "text"
+    },
+    {
+      "key": "scene0tm",
+      "label": "1 · 오전·오후",
+      "base": "오전",
+      "limit": 4,
+      "group": "day",
+      "kind": "text"
+    },
+    {
+      "key": "scene0h",
+      "label": "1 · 시",
+      "base": "08",
+      "limit": 2,
+      "group": "day",
+      "kind": "hour"
+    },
+    {
+      "key": "scene0m",
+      "label": "1 · 분",
+      "base": "30",
+      "limit": 2,
+      "group": "day",
+      "kind": "minute"
+    },
+    {
+      "key": "scene0label",
+      "label": "1 · 제목",
+      "base": "출근길 한 끼",
+      "limit": 24,
+      "group": "day",
+      "kind": "text"
+    },
+    {
+      "key": "scene0desc",
+      "label": "1 · 설명",
+      "base": "아메리카노와 페페로니 파이를 묶어 출근길 아침 세트로 판매해 보세요.",
+      "limit": 170,
+      "group": "day",
+      "kind": "text"
+    },
+    {
+      "key": "scene1tm",
+      "label": "2 · 오전·오후",
+      "base": "오후",
+      "limit": 4,
+      "group": "day",
+      "kind": "text"
+    },
+    {
+      "key": "scene1h",
+      "label": "2 · 시",
+      "base": "02",
+      "limit": 2,
+      "group": "day",
+      "kind": "hour"
+    },
+    {
+      "key": "scene1m",
+      "label": "2 · 분",
+      "base": "00",
+      "limit": 2,
+      "group": "day",
+      "kind": "minute"
+    },
+    {
+      "key": "scene1label",
+      "label": "2 · 제목",
+      "base": "점심 뒤 디저트",
+      "limit": 24,
+      "group": "day",
+      "kind": "text"
+    },
+    {
+      "key": "scene1desc",
+      "label": "2 · 설명",
+      "base": "커피 주문대에 애플파이 모형을 놓고, 따뜻한 파이를 한 개 더 제안해 보세요.",
+      "limit": 170,
+      "group": "day",
+      "kind": "text"
+    },
+    {
+      "key": "scene2tm",
+      "label": "3 · 오전·오후",
+      "base": "오후",
+      "limit": 4,
+      "group": "day",
+      "kind": "text"
+    },
+    {
+      "key": "scene2h",
+      "label": "3 · 시",
+      "base": "07",
+      "limit": 2,
+      "group": "day",
+      "kind": "hour"
+    },
+    {
+      "key": "scene2m",
+      "label": "3 · 분",
+      "base": "00",
+      "limit": 2,
+      "group": "day",
+      "kind": "minute"
+    },
+    {
+      "key": "scene2label",
+      "label": "3 · 제목",
+      "base": "퇴근길 포장과 배달",
+      "limit": 24,
+      "group": "day",
+      "kind": "text"
+    },
+    {
+      "key": "scene2desc",
+      "label": "3 · 설명",
+      "base": "여러 맛을 고르는 파이 박스로 가족 간식이나 사무실 단체 주문을 받아 보세요.",
+      "limit": 170,
+      "group": "day",
+      "kind": "text"
+    },
+    {
+      "key": "tickettop",
+      "label": "상단 문구",
+      "base": "주문 한 건 비교",
+      "limit": 60,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "tickettitle",
+      "label": "제목",
+      "base": "손님은 한 분,",
+      "limit": 60,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "ticketask",
+      "label": "질문",
+      "base": "영수증은",
+      "limit": 60,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "ticketamt",
+      "label": "강조 문구",
+      "base": "얼마?",
+      "limit": 60,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "ticketbuy",
+      "label": "설명 첫 줄",
+      "base": "아메리카노 한 잔에 애플파이를",
+      "limit": 60,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "ticketmore",
+      "label": "설명 둘째 줄",
+      "base": "몇 개 더 담을까요?",
+      "limit": 60,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "ticketpaper",
+      "label": "영수증 제목",
+      "base": "주문 영수증",
+      "limit": 60,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "ticketitem",
+      "label": "음료명",
+      "base": "아메리카노 × 1",
+      "limit": 60,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "ticketpie",
+      "label": "메뉴명",
+      "base": "애플파이 ×",
+      "limit": 60,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "ticketsum",
+      "label": "영수증 합계",
+      "base": "합계",
+      "limit": 60,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "ticketsource",
+      "label": "출처명",
+      "base": "AK플라자 금정점 공개 메뉴",
+      "limit": 60,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "ticketref",
+      "label": "출처 설명",
+      "base": "기준 주문 예시입니다.",
+      "limit": 60,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "ticketvar",
+      "label": "안내 문구",
+      "base": "실제 객단가와 판매가는 매장마다 다릅니다.",
+      "limit": 60,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "ticketZero",
+      "label": "음료만 구매할 때",
+      "base": "아메리카노 한 잔의 판매가",
+      "limit": 60,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "ticketOnly",
+      "label": "음료 선택 버튼",
+      "base": "커피만",
+      "limit": 60,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "ticketPlus",
+      "label": "추가 금액 설명",
+      "base": "커피만 주문할 때보다 {추가금액} 더",
+      "limit": 65,
+      "group": "ticket",
+      "kind": "text"
+    },
+    {
+      "key": "rankintro",
+      "label": "상단 문구",
+      "base": "120PIE & COFFEE",
+      "limit": 60,
+      "group": "rank",
+      "kind": "text"
+    },
+    {
+      "key": "rankname",
+      "label": "제목",
+      "base": "전국 누적",
+      "limit": 60,
+      "group": "rank",
+      "kind": "text"
+    },
+    {
+      "key": "rankend",
+      "label": "수치 뒤 문구",
+      "base": "호점 돌파",
+      "limit": 60,
+      "group": "rank",
+      "kind": "text"
+    },
+    {
+      "key": "rankdesc",
+      "label": "순위 설명",
+      "base": "본사가 공개한 상위 10개 매장의",
+      "limit": 60,
+      "group": "rank",
+      "kind": "text"
+    },
+    {
+      "key": "rankdesc2",
+      "label": "순위 설명 둘째 줄",
+      "base": "하루 평균 매출을 확인하세요.",
+      "limit": 60,
+      "group": "rank",
+      "kind": "text"
+    },
+    {
+      "key": "rankask",
+      "label": "버튼",
+      "base": "우리 동네 입점 문의",
+      "limit": 60,
+      "group": "rank",
+      "kind": "text"
+    },
+    {
+      "key": "rankchart",
+      "label": "그래프 제목",
+      "base": "매장 일평균 매출",
+      "limit": 60,
+      "group": "rank",
+      "kind": "text"
+    },
+    {
+      "key": "ranklink",
+      "label": "출처 링크 이름",
+      "base": "본사 창업 페이지",
+      "limit": 60,
+      "group": "rank",
+      "kind": "text"
+    },
+    {
+      "key": "rankstories",
+      "label": "실매장 상단 문구",
+      "base": "매장 현장",
+      "limit": 60,
+      "group": "rank",
+      "kind": "text"
+    },
+    {
+      "key": "ranksay",
+      "label": "실매장 제목",
+      "base": "사장님이 직접 들려주는",
+      "limit": 60,
+      "group": "rank",
+      "kind": "text"
+    },
+    {
+      "key": "rankstory",
+      "label": "실매장 제목 둘째 줄",
+      "base": "우리 매장 이야기",
+      "limit": 60,
+      "group": "rank",
+      "kind": "text"
+    },
+    {
+      "key": "rankCount",
+      "label": "순위 강조",
+      "base": "TOP 10",
+      "limit": 14,
+      "group": "rank",
+      "kind": "text"
+    },
+    {
+      "key": "allMonths",
+      "label": "월별 필터 기본 문구",
+      "base": "전체",
+      "limit": 8,
+      "group": "rank",
+      "kind": "text"
+    },
+    {
+      "key": "rankNote",
+      "label": "출처와 매출 기준",
+      "base": "에 공개된 {기준월} 매장 전체 매출입니다. 월별로 보더라도 순위는 전체 기준입니다. 파이 단독 매출이나 도입 전후 증가액은 이 자료에 포함되어 있지 않습니다. {누적매장}호점은 본사의 누적 개점 발표 기준입니다.",
+      "limit": 300,
+      "group": "rank",
+      "kind": "text"
+    },
+    {
+      "key": "row0store",
+      "label": "A · 표시명",
+      "base": "경기 A점",
+      "limit": 14,
+      "group": "rows",
+      "kind": "text"
+    },
+    {
+      "key": "row0month",
+      "label": "A · 기준월",
+      "base": "2026-05",
+      "limit": 7,
+      "group": "rows",
+      "kind": "month"
+    },
+    {
+      "key": "row0gross",
+      "label": "A · 일평균 매출 (원)",
+      "base": "1845600",
+      "limit": 999999999,
+      "group": "rows",
+      "kind": "number",
+      "min": 0
+    },
+    {
+      "key": "row1store",
+      "label": "B · 표시명",
+      "base": "서울 B점",
+      "limit": 14,
+      "group": "rows",
+      "kind": "text"
+    },
+    {
+      "key": "row1month",
+      "label": "B · 기준월",
+      "base": "2026-05",
+      "limit": 7,
+      "group": "rows",
+      "kind": "month"
+    },
+    {
+      "key": "row1gross",
+      "label": "B · 일평균 매출 (원)",
+      "base": "1723120",
+      "limit": 999999999,
+      "group": "rows",
+      "kind": "number",
+      "min": 0
+    },
+    {
+      "key": "row2store",
+      "label": "C · 표시명",
+      "base": "경기 C점",
+      "limit": 14,
+      "group": "rows",
+      "kind": "text"
+    },
+    {
+      "key": "row2month",
+      "label": "C · 기준월",
+      "base": "2026-05",
+      "limit": 7,
+      "group": "rows",
+      "kind": "month"
+    },
+    {
+      "key": "row2gross",
+      "label": "C · 일평균 매출 (원)",
+      "base": "1659400",
+      "limit": 999999999,
+      "group": "rows",
+      "kind": "number",
+      "min": 0
+    },
+    {
+      "key": "row3store",
+      "label": "D · 표시명",
+      "base": "인천 D점",
+      "limit": 14,
+      "group": "rows",
+      "kind": "text"
+    },
+    {
+      "key": "row3month",
+      "label": "D · 기준월",
+      "base": "2026-04",
+      "limit": 7,
+      "group": "rows",
+      "kind": "month"
+    },
+    {
+      "key": "row3gross",
+      "label": "D · 일평균 매출 (원)",
+      "base": "1598300",
+      "limit": 999999999,
+      "group": "rows",
+      "kind": "number",
+      "min": 0
+    },
+    {
+      "key": "row4store",
+      "label": "E · 표시명",
+      "base": "경기 E점",
+      "limit": 14,
+      "group": "rows",
+      "kind": "text"
+    },
+    {
+      "key": "row4month",
+      "label": "E · 기준월",
+      "base": "2026-05",
+      "limit": 7,
+      "group": "rows",
+      "kind": "month"
+    },
+    {
+      "key": "row4gross",
+      "label": "E · 일평균 매출 (원)",
+      "base": "1555180",
+      "limit": 999999999,
+      "group": "rows",
+      "kind": "number",
+      "min": 0
+    },
+    {
+      "key": "row5store",
+      "label": "F · 표시명",
+      "base": "서울 F점",
+      "limit": 14,
+      "group": "rows",
+      "kind": "text"
+    },
+    {
+      "key": "row5month",
+      "label": "F · 기준월",
+      "base": "2026-04",
+      "limit": 7,
+      "group": "rows",
+      "kind": "month"
+    },
+    {
+      "key": "row5gross",
+      "label": "F · 일평균 매출 (원)",
+      "base": "1489560",
+      "limit": 999999999,
+      "group": "rows",
+      "kind": "number",
+      "min": 0
+    },
+    {
+      "key": "row6store",
+      "label": "G · 표시명",
+      "base": "충청 G점",
+      "limit": 14,
+      "group": "rows",
+      "kind": "text"
+    },
+    {
+      "key": "row6month",
+      "label": "G · 기준월",
+      "base": "2026-05",
+      "limit": 7,
+      "group": "rows",
+      "kind": "month"
+    },
+    {
+      "key": "row6gross",
+      "label": "G · 일평균 매출 (원)",
+      "base": "1452900",
+      "limit": 999999999,
+      "group": "rows",
+      "kind": "number",
+      "min": 0
+    },
+    {
+      "key": "row7store",
+      "label": "H · 표시명",
+      "base": "경기 H점",
+      "limit": 14,
+      "group": "rows",
+      "kind": "text"
+    },
+    {
+      "key": "row7month",
+      "label": "H · 기준월",
+      "base": "2026-05",
+      "limit": 7,
+      "group": "rows",
+      "kind": "month"
+    },
+    {
+      "key": "row7gross",
+      "label": "H · 일평균 매출 (원)",
+      "base": "1407800",
+      "limit": 999999999,
+      "group": "rows",
+      "kind": "number",
+      "min": 0
+    },
+    {
+      "key": "row8store",
+      "label": "I · 표시명",
+      "base": "부산 I점",
+      "limit": 14,
+      "group": "rows",
+      "kind": "text"
+    },
+    {
+      "key": "row8month",
+      "label": "I · 기준월",
+      "base": "2026-04",
+      "limit": 7,
+      "group": "rows",
+      "kind": "month"
+    },
+    {
+      "key": "row8gross",
+      "label": "I · 일평균 매출 (원)",
+      "base": "1394010",
+      "limit": 999999999,
+      "group": "rows",
+      "kind": "number",
+      "min": 0
+    },
+    {
+      "key": "row9store",
+      "label": "J · 표시명",
+      "base": "서울 J점",
+      "limit": 14,
+      "group": "rows",
+      "kind": "text"
+    },
+    {
+      "key": "row9month",
+      "label": "J · 기준월",
+      "base": "2026-05",
+      "limit": 7,
+      "group": "rows",
+      "kind": "month"
+    },
+    {
+      "key": "row9gross",
+      "label": "J · 일평균 매출 (원)",
+      "base": "1385200",
+      "limit": 999999999,
+      "group": "rows",
+      "kind": "number",
+      "min": 0
+    },
+    {
+      "key": "menutag",
+      "label": "상단 문구",
+      "base": "{겹수} LAYER PIE",
+      "limit": 60,
+      "group": "products",
+      "kind": "text"
+    },
+    {
+      "key": "menutop",
+      "label": "제목 첫 부분",
+      "base": "바삭한",
+      "limit": 60,
+      "group": "products",
+      "kind": "text"
+    },
+    {
+      "key": "menuline",
+      "label": "제목 둘째 줄",
+      "base": "어떤 맛을 담을까요?",
+      "limit": 60,
+      "group": "products",
+      "kind": "text"
+    },
+    {
+      "key": "menudesc",
+      "label": "설명 첫 줄",
+      "base": "아메리카노 옆엔 달콤한 애플파이,",
+      "limit": 60,
+      "group": "products",
+      "kind": "text"
+    },
+    {
+      "key": "menudesc2",
+      "label": "설명 둘째 줄",
+      "base": "한 끼를 찾는 손님에겐 피자파이.",
+      "limit": 60,
+      "group": "products",
+      "kind": "text"
+    },
+    {
+      "key": "menureview",
+      "label": "고객 후기 제목",
+      "base": "애플파이를 맛본 손님은",
+      "limit": 60,
+      "group": "products",
+      "kind": "text"
+    },
+    {
+      "key": "menuquote",
+      "label": "고객 후기 첫 줄",
+      "base": "“치즈와 애플잼 조합이",
+      "limit": 60,
+      "group": "products",
+      "kind": "text"
+    },
+    {
+      "key": "menuquote2",
+      "label": "고객 후기 둘째 줄",
+      "base": "이렇게 좋을 줄 몰랐어요.”",
+      "limit": 60,
+      "group": "products",
+      "kind": "text"
+    },
+    {
+      "key": "menulink",
+      "label": "후기 링크 이름",
+      "base": "본사에 소개된 고객 후기 보기",
+      "limit": 60,
+      "group": "products",
+      "kind": "text"
+    },
+    {
+      "key": "layerSuffix",
+      "label": "겹 수 단위",
+      "base": "겹",
+      "limit": 8,
+      "group": "products",
+      "kind": "text"
+    },
+    {
+      "key": "menuAfter",
+      "label": "강조 뒤 문구",
+      "base": "안에",
+      "limit": 15,
+      "group": "products",
+      "kind": "text"
+    },
+    {
+      "key": "menuNote",
+      "label": "판매 안내",
+      "base": "브랜드 메뉴 18종을 소개합니다. 판매 가능 품목과 초도 필링 구성은 상담 시 확인해 주세요.",
+      "limit": 170,
+      "group": "products",
+      "kind": "text"
+    },
+    {
+      "key": "category0",
+      "label": "분류 1",
+      "base": "달콤한 디저트",
+      "limit": 15,
+      "group": "products",
+      "kind": "text"
+    },
+    {
+      "key": "category1",
+      "label": "분류 2",
+      "base": "든든한 한 끼",
+      "limit": 15,
+      "group": "products",
+      "kind": "text"
+    },
+    {
+      "key": "category2",
+      "label": "분류 3",
+      "base": "색다른 간식",
+      "limit": 15,
+      "group": "products",
+      "kind": "text"
+    },
+    {
+      "key": "menu_apple",
+      "label": "1 · 메뉴명",
+      "base": "애플파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_apple",
+      "label": "1 · 맛 설명",
+      "base": "아삭한 사과와 부드러운 치즈",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_blue",
+      "label": "2 · 메뉴명",
+      "base": "블루베리파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_blue",
+      "label": "2 · 맛 설명",
+      "base": "새콤달콤한 블루베리",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_cream",
+      "label": "3 · 메뉴명",
+      "base": "크림치즈파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_cream",
+      "label": "3 · 맛 설명",
+      "base": "부드럽고 진한 크림치즈",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_custard",
+      "label": "4 · 메뉴명",
+      "base": "커스터드파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_custard",
+      "label": "4 · 맛 설명",
+      "base": "입안 가득 달콤한 커스터드",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_mango",
+      "label": "5 · 메뉴명",
+      "base": "망고파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_mango",
+      "label": "5 · 맛 설명",
+      "base": "향긋한 열대 과일의 단맛",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_sweet",
+      "label": "6 · 메뉴명",
+      "base": "고구마파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_sweet",
+      "label": "6 · 맛 설명",
+      "base": "포근하고 달콤한 고구마",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_pepper",
+      "label": "7 · 메뉴명",
+      "base": "페페로니 피자파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_pepper",
+      "label": "7 · 맛 설명",
+      "base": "짭짤한 페페로니와 치즈",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_buldak",
+      "label": "8 · 메뉴명",
+      "base": "불닭치즈파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_buldak",
+      "label": "8 · 맛 설명",
+      "base": "매콤한 불닭에 녹아든 치즈",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_beef",
+      "label": "9 · 메뉴명",
+      "base": "불고기파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_beef",
+      "label": "9 · 맛 설명",
+      "base": "달큰한 양념의 불고기",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_potato",
+      "label": "10 · 메뉴명",
+      "base": "감자베이컨 피자파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_potato",
+      "label": "10 · 맛 설명",
+      "base": "포슬한 감자와 베이컨",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_hamburg",
+      "label": "11 · 메뉴명",
+      "base": "함박치즈파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_hamburg",
+      "label": "11 · 맛 설명",
+      "base": "두툼한 함박과 고소한 치즈",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_rose",
+      "label": "12 · 메뉴명",
+      "base": "로제미트파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_rose",
+      "label": "12 · 맛 설명",
+      "base": "부드러운 로제 소스와 고기",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_corn",
+      "label": "13 · 메뉴명",
+      "base": "콘치즈파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_corn",
+      "label": "13 · 맛 설명",
+      "base": "톡톡 터지는 옥수수와 치즈",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_honey",
+      "label": "14 · 메뉴명",
+      "base": "꿀호떡파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_honey",
+      "label": "14 · 맛 설명",
+      "base": "고소한 견과와 달콤한 속",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_bean",
+      "label": "15 · 메뉴명",
+      "base": "팥치즈파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_bean",
+      "label": "15 · 맛 설명",
+      "base": "달콤한 팥과 짭짤한 치즈",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_kaya",
+      "label": "16 · 메뉴명",
+      "base": "카야치즈파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_kaya",
+      "label": "16 · 맛 설명",
+      "base": "달콤한 카야와 치즈",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_pizza",
+      "label": "17 · 메뉴명",
+      "base": "불고기 피자파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_pizza",
+      "label": "17 · 맛 설명",
+      "base": "불고기를 피자처럼 든든하게",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "menu_bacon",
+      "label": "18 · 메뉴명",
+      "base": "고구마베이컨 피자파이",
+      "limit": 23,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "note_bacon",
+      "label": "18 · 맛 설명",
+      "base": "달콤한 고구마에 베이컨 한 입",
+      "limit": 65,
+      "group": "menu",
+      "kind": "text"
+    },
+    {
+      "key": "prep1_1",
+      "label": "1 · 탭 이름",
+      "base": "자리 잡기",
+      "limit": 15,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "prep1_2",
+      "label": "1 · 제목",
+      "base": "음료를 내리는 자리 옆에",
+      "limit": 40,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "prep1_3",
+      "label": "1 · 설명",
+      "base": "카운터에 머신을 놓고 냉동 생지를 꺼내는 동선을 확인합니다. 설치 전에 작업대 너비와 콘센트 위치를 알려 주세요.",
+      "limit": 200,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "prep2_1",
+      "label": "2 · 탭 이름",
+      "base": "굽기",
+      "limit": 15,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "prep2_2",
+      "label": "2 · 제목",
+      "base": "전용 머신으로 굽는 120겹",
+      "limit": 40,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "prep2_3",
+      "label": "2 · 설명",
+      "base": "본사에서 받은 생지와 필링을 전용 틀에 넣고 굽습니다. 맛별 필링의 양과 굽는 순서는 머신 설치 때 1:1로 배웁니다.",
+      "limit": 200,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "prep3_1",
+      "label": "3 · 탭 이름",
+      "base": "개별 포장",
+      "limit": 15,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "prep3_2",
+      "label": "3 · 제목",
+      "base": "커피 한 잔에 파이 한 개",
+      "limit": 40,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "prep3_3",
+      "label": "3 · 설명",
+      "base": "낱개 파이는 전용 포장지에 담아 커피와 함께 건넵니다. 카운터에 모형을 진열해 손님이 기다리는 동안 맛을 고를 수 있게 해 보세요.",
+      "limit": 200,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "prep4_1",
+      "label": "4 · 탭 이름",
+      "base": "박스 포장",
+      "limit": 15,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "prep4_2",
+      "label": "4 · 제목",
+      "base": "여러 맛을 골라 한 박스에",
+      "limit": 40,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "prep4_3",
+      "label": "4 · 설명",
+      "base": "포장과 배달은 여러 맛을 함께 고르는 세트로 구성해 보세요. 단체 간식은 맛별 수량과 픽업 시간을 미리 받으면 준비하기 좋습니다.",
+      "limit": 200,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "howtag",
+      "label": "상단 문구",
+      "base": "매장에서 하는 일",
+      "limit": 100,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "howtitle",
+      "label": "제목",
+      "base": "커피 내리던 그 자리에서",
+      "limit": 100,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "howtheme",
+      "label": "강조 문구",
+      "base": "어떻게 팔까요?",
+      "limit": 100,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "howsetup",
+      "label": "설치 조건 제목",
+      "base": "우리 카페 설치 조건은?",
+      "limit": 100,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "hownote",
+      "label": "설치 안내",
+      "base": "설치 공간과 전력 여유는 매장별로 확인합니다.",
+      "limit": 100,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "howcta",
+      "label": "상담 버튼",
+      "base": "우리 매장 설치 조건 상담하기",
+      "limit": 100,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "spec0",
+      "label": "설치 항목 1",
+      "base": "작업대 가로",
+      "limit": 12,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "spec1",
+      "label": "설치 항목 2",
+      "base": "전원",
+      "limit": 12,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "spec2",
+      "label": "설치 항목 3",
+      "base": "냉동 보관",
+      "limit": 12,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "width",
+      "label": "작업대 가로 최소 (cm)",
+      "base": "60",
+      "limit": 999,
+      "group": "how",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "volts",
+      "label": "전원 (V)",
+      "base": "220",
+      "limit": 999,
+      "group": "how",
+      "kind": "number",
+      "min": 1
+    },
+    {
+      "key": "freezer",
+      "label": "냉동 보관 온도",
+      "base": "−18℃ 이하",
+      "limit": 15,
+      "group": "how",
+      "kind": "text"
+    },
+    {
+      "key": "support1_1",
+      "label": "1 · 항목명",
+      "base": "매장 진열",
+      "limit": 25,
+      "group": "support",
+      "kind": "text"
+    },
+    {
+      "key": "support1_2",
+      "label": "1 · 지원 내용",
+      "base": "입구에는 X배너를, 주문대에는 파이 모형과 POP를 놓아 커피를 주문하는 손님에게 세트 메뉴를 보여 주세요.",
+      "limit": 200,
+      "group": "support",
+      "kind": "text"
+    },
+    {
+      "key": "support2_1",
+      "label": "2 · 항목명",
+      "base": "동네 검색",
+      "limit": 25,
+      "group": "support",
+      "kind": "text"
+    },
+    {
+      "key": "support2_2",
+      "label": "2 · 지원 내용",
+      "base": "상권을 함께 분석하고, 근처에서 디저트를 검색하는 손님이 매장을 찾을 수 있도록 네이버 플레이스 등록을 도와드립니다.",
+      "limit": 200,
+      "group": "support",
+      "kind": "text"
+    },
+    {
+      "key": "support3_1",
+      "label": "3 · 항목명",
+      "base": "배달 주문",
+      "limit": 25,
+      "group": "support",
+      "kind": "text"
+    },
+    {
+      "key": "support3_2",
+      "label": "3 · 지원 내용",
+      "base": "배달의민족·쿠팡이츠 입점과 초기 설정을 지원합니다. 본사에서 제공하는 메뉴 실사로 파이와 세트 메뉴를 소개하세요.",
+      "limit": 200,
+      "group": "support",
+      "kind": "text"
+    },
+    {
+      "key": "helptag",
+      "label": "상단 문구",
+      "base": "본사 오픈 지원",
+      "limit": 60,
+      "group": "support",
+      "kind": "text"
+    },
+    {
+      "key": "helptitle",
+      "label": "제목",
+      "base": "주문대부터 배달앱까지",
+      "limit": 60,
+      "group": "support",
+      "kind": "text"
+    },
+    {
+      "key": "helptheme",
+      "label": "강조 문구",
+      "base": "판매 준비도 함께합니다",
+      "limit": 60,
+      "group": "support",
+      "kind": "text"
+    },
+    {
+      "key": "pack1_1",
+      "label": "1 · 포함 항목",
+      "base": "전용 장비",
+      "limit": 22,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "pack1_2",
+      "label": "1 · 상세 설명",
+      "base": "120겹파이 전용 베이킹 머신 1대와 설치",
+      "limit": 100,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "pack2_1",
+      "label": "2 · 포함 항목",
+      "base": "초도 재료",
+      "limit": 22,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "pack2_2",
+      "label": "2 · 상세 설명",
+      "base": "생지 1박스 약 {초도수량}개 분량과 필링 9종 각 1kg",
+      "limit": 100,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "pack3_1",
+      "label": "3 · 포함 항목",
+      "base": "매장 홍보물",
+      "limit": 22,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "pack3_2",
+      "label": "3 · 상세 설명",
+      "base": "X배너 2종, POP 5종, 포스터 8종",
+      "limit": 100,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "pack4_1",
+      "label": "4 · 포함 항목",
+      "base": "메뉴 진열",
+      "limit": 22,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "pack4_2",
+      "label": "4 · 상세 설명",
+      "base": "파이 모형 4종과 배달앱에 쓸 제품 사진",
+      "limit": 100,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "pack5_1",
+      "label": "5 · 포함 항목",
+      "base": "포장과 교육",
+      "limit": 22,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "pack5_2",
+      "label": "5 · 상세 설명",
+      "base": "포장 부자재 세트와 1:1 현장 조리 교육",
+      "limit": 100,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "investtag",
+      "label": "상단 문구",
+      "base": "120겹파이 단일 패키지",
+      "limit": 60,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "investtitle",
+      "label": "제목",
+      "base": "시작하는 데",
+      "limit": 60,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "investask",
+      "label": "강조 문구",
+      "base": "얼마가 들까요?",
+      "limit": 60,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "investoffer",
+      "label": "일시불 제목",
+      "base": "샵인샵 도입 할인가",
+      "limit": 60,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "investvat",
+      "label": "세금 안내",
+      "base": "부가세 포함",
+      "limit": 60,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "investcard",
+      "label": "할부 제목",
+      "base": "신한카드 슬림할부 적용 예시",
+      "limit": 60,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "investtable",
+      "label": "구성표 제목",
+      "base": "도입비에 포함된 항목",
+      "limit": 60,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "investref",
+      "label": "조건 링크 이름",
+      "base": "본사 공개 조건",
+      "limit": 60,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "investcta",
+      "label": "상담 버튼",
+      "base": "매장별 도입 견적 받기",
+      "limit": 60,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "investTerm",
+      "label": "할부 기간 및 총액",
+      "base": "{할부기간}개월 납부 시 총 {할부총액}",
+      "limit": 75,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "investNote",
+      "label": "계약 조건 설명",
+      "base": "기준입니다. 할인 및 카드 지원 적용 여부와 실제 청구액은 계약 시점과 카드사 심사에 따라 달라질 수 있습니다. 매장 상태에 따른 전기 증설 등 별도 공사비는 제외됩니다.",
+      "limit": 250,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "perMonth",
+      "label": "월 납부액 앞 문구",
+      "base": "월",
+      "limit": 5,
+      "group": "investment",
+      "kind": "text"
+    },
+    {
+      "key": "calcTag",
+      "label": "상단 문구",
+      "base": "매출 계산기",
+      "limit": 65,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "calc0",
+      "label": "제목",
+      "base": "우리 카페에선",
+      "limit": 54,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "calc1",
+      "label": "강조 문구",
+      "base": "얼마나 남을까요?",
+      "limit": 54,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "calc2",
+      "label": "설명 첫 줄",
+      "base": "하루 판매량을 바꿔 월 매출을 비교하세요.",
+      "limit": 54,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "calc3",
+      "label": "설명 둘째 줄",
+      "base": "원가와 추가 비용을 넣으면 잔액과 매출 대비 비율도 계산됩니다.",
+      "limit": 54,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "calc4",
+      "label": "입력 영역 제목",
+      "base": "판매 조건",
+      "limit": 54,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "calc5",
+      "label": "비용 입력 버튼",
+      "base": "원가와 추가 비용 입력",
+      "limit": 54,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "calc6",
+      "label": "비용 안내",
+      "base": "생지·필링·포장은 개당 원가에, 인건비·수수료 등은 월 추가 비용에 넣어 주세요. 추가 비용이 없다면 0원을 입력하세요.",
+      "limit": 155,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "calc7",
+      "label": "결과 제목",
+      "base": "우리 매장 파이 매출",
+      "limit": 54,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "calc8",
+      "label": "매출 제목",
+      "base": "월 예상 매출",
+      "limit": 54,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "calc9",
+      "label": "비용 차감 결과",
+      "base": "입력 비용 차감 후 잔액",
+      "limit": 54,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "calc10",
+      "label": "비율 설명",
+      "base": "매출 대비 잔액 비율",
+      "limit": 54,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "calc11",
+      "label": "바로 상담 버튼",
+      "base": "우리 매장 도입 상담",
+      "limit": 54,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "calc12",
+      "label": "주문 비중 안내",
+      "base": "한 주문에 파이 한 개씩 추가하는 경우로 계산해 보세요.",
+      "limit": 54,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "in0",
+      "label": "입력명 · 하루 판매량",
+      "base": "하루 판매량",
+      "limit": 19,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "in1",
+      "label": "입력명 · 파이 1개 판매가",
+      "base": "파이 1개 판매가",
+      "limit": 19,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "in2",
+      "label": "입력명 · 월 영업일",
+      "base": "월 영업일",
+      "limit": 19,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "in3",
+      "label": "입력명 · 파이 1개당 원가",
+      "base": "파이 1개당 원가",
+      "limit": 19,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "in4",
+      "label": "입력명 · 월 추가 비용",
+      "base": "월 추가 비용",
+      "limit": 19,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "costDisclaimer0",
+      "label": "비용 입력 시 주의사항",
+      "base": "입력한 비용만 차감합니다. 초기 도입비와 미입력 비용은 제외하며, 실제 순이익과 다를 수 있습니다.",
+      "limit": 210,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "costDisclaimer1",
+      "label": "기본 매출 예시 안내",
+      "base": "파이 판매액만 계산한 예시입니다. 원가·인건비 등은 빼기 전이며 실제 매출은 매장마다 다릅니다.",
+      "limit": 210,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "calcTarget",
+      "label": "주문 비중 제목",
+      "base": "하루 {입력수량}개, 우리 매장에선 가능할까요?",
+      "limit": 65,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "step1_1",
+      "label": "1 · 단계 제목",
+      "base": "상담 신청",
+      "limit": 20,
+      "group": "steps",
+      "kind": "text"
+    },
+    {
+      "key": "step1_2",
+      "label": "1 · 안내",
+      "base": "매장 지역과 업종을 알려 주세요.",
+      "limit": 135,
+      "group": "steps",
+      "kind": "text"
+    },
+    {
+      "key": "step2_1",
+      "label": "2 · 단계 제목",
+      "base": "상권 확인",
+      "limit": 20,
+      "group": "steps",
+      "kind": "text"
+    },
+    {
+      "key": "step2_2",
+      "label": "2 · 안내",
+      "base": "희망 지역과 설치 공간을 확인합니다.",
+      "limit": 135,
+      "group": "steps",
+      "kind": "text"
+    },
+    {
+      "key": "step3_1",
+      "label": "3 · 단계 제목",
+      "base": "조건 결정",
+      "limit": 20,
+      "group": "steps",
+      "kind": "text"
+    },
+    {
+      "key": "step3_2",
+      "label": "3 · 안내",
+      "base": "패키지 구성과 결제 조건을 정합니다.",
+      "limit": 135,
+      "group": "steps",
+      "kind": "text"
+    },
+    {
+      "key": "step4_1",
+      "label": "4 · 단계 제목",
+      "base": "설치와 교육",
+      "limit": 20,
+      "group": "steps",
+      "kind": "text"
+    },
+    {
+      "key": "step4_2",
+      "label": "4 · 안내",
+      "base": "장비를 설치하고 조리법을 배웁니다.",
+      "limit": 135,
+      "group": "steps",
+      "kind": "text"
+    },
+    {
+      "key": "step5_1",
+      "label": "5 · 단계 제목",
+      "base": "판매 시작",
+      "limit": 20,
+      "group": "steps",
+      "kind": "text"
+    },
+    {
+      "key": "step5_2",
+      "label": "5 · 안내",
+      "base": "담당자와 함께 진열과 주문 동선을 점검합니다.",
+      "limit": 135,
+      "group": "steps",
+      "kind": "text"
+    },
+    {
+      "key": "stepTag",
+      "label": "상단 문구",
+      "base": "샵인샵 도입 절차",
+      "limit": 60,
+      "group": "steps",
+      "kind": "text"
+    },
+    {
+      "key": "stepTitle",
+      "label": "제목",
+      "base": "첫 상담부터",
+      "limit": 60,
+      "group": "steps",
+      "kind": "text"
+    },
+    {
+      "key": "stepHot",
+      "label": "강조",
+      "base": "첫 주문까지",
+      "limit": 60,
+      "group": "steps",
+      "kind": "text"
+    },
+    {
+      "key": "faqTitle",
+      "label": "제목",
+      "base": "사장님들이 자주 묻는 질문",
+      "limit": 60,
+      "group": "faq",
+      "kind": "text"
+    },
+    {
+      "key": "faq1_1",
+      "label": "1 · 질문",
+      "base": "기존 카페 이름과 메뉴를 그대로 써도 되나요?",
+      "limit": 100,
+      "group": "faq",
+      "kind": "text"
+    },
+    {
+      "key": "faq1_2",
+      "label": "1 · 답변",
+      "base": "샵인샵은 운영 중인 카페에 120겹파이 메뉴를 추가하는 방식입니다. 기존 프랜차이즈에 소속된 매장은 계약상 다른 브랜드의 메뉴를 취급할 수 있는지 먼저 확인해 주세요.",
+      "limit": 420,
+      "group": "faq",
+      "kind": "text"
+    },
+    {
+      "key": "faq2_1",
+      "label": "2 · 질문",
+      "base": "제빵 경험이 없어도 시작할 수 있나요?",
+      "limit": 100,
+      "group": "faq",
+      "kind": "text"
+    },
+    {
+      "key": "faq2_2",
+      "label": "2 · 답변",
+      "base": "본사가 생지와 필링을 공급합니다. 전용 머신 설치 후 1:1 조리 교육을 통해 재료를 준비하고, 굽고, 포장하는 과정을 익힙니다.",
+      "limit": 420,
+      "group": "faq",
+      "kind": "text"
+    },
+    {
+      "key": "faq3_1",
+      "label": "3 · 질문",
+      "base": "초도 재료로 몇 개를 팔 수 있나요?",
+      "limit": 100,
+      "group": "faq",
+      "kind": "text"
+    },
+    {
+      "key": "faq3_2",
+      "label": "3 · 답변",
+      "base": "패키지에 포함된 생지는 약 {초도수량}개 분량입니다. 하루 {판매량}개씩 쓰면 약 {재고일수}영업일 분량입니다. 실제 기간은 판매량과 테스트 조리, 재료 손실에 따라 달라집니다.",
+      "limit": 420,
+      "group": "faq",
+      "kind": "text"
+    },
+    {
+      "key": "faq4_1",
+      "label": "4 · 질문",
+      "base": "하루 {판매량}개를 팔면 {월매출}이 남나요?",
+      "limit": 100,
+      "group": "faq",
+      "kind": "text"
+    },
+    {
+      "key": "faq4_2",
+      "label": "4 · 답변",
+      "base": "월 {월매출}은 {판매가}원짜리 파이를 하루 {판매량}개씩 {영업일}일 판매했을 때의 매출입니다. 생지와 필링, 포장비, 결제·배달 수수료, 인건비 등을 빼야 합니다. 위 계산기에 직접 비용을 입력해 보세요.",
+      "limit": 420,
+      "group": "faq",
+      "kind": "text"
+    },
+    {
+      "key": "faq5_1",
+      "label": "5 · 질문",
+      "base": "배달을 하지 않아도 도입할 수 있나요?",
+      "limit": 100,
+      "group": "faq",
+      "kind": "text"
+    },
+    {
+      "key": "faq5_2",
+      "label": "5 · 답변",
+      "base": "매장과 포장 판매 중심으로도 메뉴를 구성할 수 있습니다. 주로 손님이 몰리는 시간과 커피 주문량을 알려 주시면 매장에 맞는 조합을 함께 정합니다.",
+      "limit": 420,
+      "group": "faq",
+      "kind": "text"
+    },
+    {
+      "key": "faq6_1",
+      "label": "6 · 질문",
+      "base": "근처에 120겹파이 매장이 있다면요?",
+      "limit": 100,
+      "group": "faq",
+      "kind": "text"
+    },
+    {
+      "key": "faq6_2",
+      "label": "6 · 답변",
+      "base": "본사는 행정동 기준 1동 1매장을 원칙으로 안내합니다. 같은 이름의 동이라도 행정구역이 다를 수 있어 매장 소재지를 기준으로 상담 후 입점 가능 여부를 안내해 드립니다.",
+      "limit": 420,
+      "group": "faq",
+      "kind": "text"
+    },
+    {
+      "key": "tel",
+      "label": "상담 전화번호",
+      "base": "1566-3594",
+      "limit": 15,
+      "group": "contacts",
+      "kind": "tel"
+    },
+    {
+      "key": "contacthead",
+      "label": "상단 상담 버튼",
+      "base": "샵인샵 문의",
+      "limit": 12,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "contactarea",
+      "label": "입점 원칙",
+      "base": "행정동 기준 1동 1매장 원칙",
+      "limit": 80,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "contacttitle",
+      "label": "마지막 화면 제목",
+      "base": "우리 동네에도",
+      "limit": 80,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "contactcta",
+      "label": "마지막 화면 강조",
+      "base": "120겹파이를 팔 수 있을까요?",
+      "limit": 80,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "contactdesc",
+      "label": "상담 설명 첫 줄",
+      "base": "매장 지역을 남겨 주시면",
+      "limit": 80,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "contactdesc2",
+      "label": "상담 설명 둘째 줄",
+      "base": "입점 가능 여부와 도입 비용을 안내해 드립니다.",
+      "limit": 80,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "contactbutton",
+      "label": "하단 버튼",
+      "base": "우리 동네 입점 상담 신청",
+      "limit": 80,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "contactdock",
+      "label": "PC 고정 상담바",
+      "base": "빠른 상담",
+      "limit": 12,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "contactcall",
+      "label": "모바일 전화 버튼",
+      "base": "전화 상담",
+      "limit": 12,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "contactquick",
+      "label": "모바일 고정 버튼",
+      "base": "무료 상담 신청",
+      "limit": 12,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "contactthanks",
+      "label": "접수 후 안내",
+      "base": "남겨주신 번호로 연락드리겠습니다.",
+      "limit": 80,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "contactmodal",
+      "label": "상담창 제목",
+      "base": "샵인샵 도입 상담",
+      "limit": 80,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "contacttext",
+      "label": "상담창 설명",
+      "base": "매장에 맞는 도입 조건과 비용을 안내해 드립니다.",
+      "limit": 80,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "submit1",
+      "label": "고정바 접수 버튼",
+      "base": "상담 신청",
+      "limit": 12,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "submit2",
+      "label": "상담창 접수 버튼",
+      "base": "무료 상담 신청하기",
+      "limit": 22,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "nav0",
+      "label": "메뉴 1",
+      "base": "판매 전략",
+      "limit": 12,
+      "group": "nav",
+      "kind": "text"
+    },
+    {
+      "key": "nav1",
+      "label": "메뉴 2",
+      "base": "매출 TOP 10",
+      "limit": 12,
+      "group": "nav",
+      "kind": "text"
+    },
+    {
+      "key": "nav2",
+      "label": "메뉴 3",
+      "base": "대표 메뉴",
+      "limit": 12,
+      "group": "nav",
+      "kind": "text"
+    },
+    {
+      "key": "nav3",
+      "label": "메뉴 4",
+      "base": "운영 방법",
+      "limit": 12,
+      "group": "nav",
+      "kind": "text"
+    },
+    {
+      "key": "nav4",
+      "label": "메뉴 5",
+      "base": "매출 계산기",
+      "limit": 12,
+      "group": "nav",
+      "kind": "text"
+    },
+    {
+      "key": "nav5",
+      "label": "메뉴 6",
+      "base": "도입 비용",
+      "limit": 12,
+      "group": "nav",
+      "kind": "text"
+    },
+    {
+      "key": "nav6",
+      "label": "메뉴 7",
+      "base": "자주 묻는 질문",
+      "limit": 12,
+      "group": "nav",
+      "kind": "text"
+    },
+    {
+      "key": "homeLink",
+      "label": "본사 자료",
+      "base": "https://120piecoffee.com/franchise",
+      "limit": 450,
+      "group": "nav",
+      "kind": "url"
+    },
+    {
+      "key": "priceLink",
+      "label": "공개 메뉴",
+      "base": "https://www.diningcode.com/profile.php?rid=QPnZffStelLh",
+      "limit": 450,
+      "group": "nav",
+      "kind": "url"
+    },
+    {
+      "key": "reviewLink",
+      "label": "고객 후기",
+      "base": "https://120piecoffee.com/landing-ad",
+      "limit": 450,
+      "group": "nav",
+      "kind": "url"
+    },
+    {
+      "key": "case0",
+      "label": "인터뷰 출처",
+      "base": "점주 인터뷰",
+      "limit": 140,
+      "group": "case",
+      "kind": "text"
+    },
+    {
+      "key": "case1",
+      "label": "비교 표 제목",
+      "base": "도입 전후 매장 총매출",
+      "limit": 140,
+      "group": "case",
+      "kind": "text"
+    },
+    {
+      "key": "case2",
+      "label": "차액 항목",
+      "base": "매출 차이",
+      "limit": 140,
+      "group": "case",
+      "kind": "text"
+    },
+    {
+      "key": "case3",
+      "label": "POS 안내",
+      "base": "해당 매장의 POS 기준이며, 차액에는 파이 외 다른 매출 변동도 포함됩니다.",
+      "limit": 140,
+      "group": "case",
+      "kind": "text"
+    },
+    {
+      "key": "total0",
+      "label": "판매 일수",
+      "base": "영업일",
+      "limit": 16,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "total1",
+      "label": "판매액",
+      "base": "하루 판매액",
+      "limit": 16,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "total2",
+      "label": "판매량",
+      "base": "한 달 판매량",
+      "limit": 16,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "material",
+      "label": "원가 항목",
+      "base": "월 재료·포장 원가",
+      "limit": 24,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "askCost",
+      "label": "비용 입력 요청",
+      "base": "원가와 월 추가 비용을 입력해 주세요.",
+      "limit": 60,
+      "group": "calc",
+      "kind": "text"
+    },
+    {
+      "key": "saved",
+      "label": "신청 완료 메시지",
+      "base": "상담 신청을 접수했습니다.",
+      "limit": 60,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "dup",
+      "label": "중복 접수 안내",
+      "base": "최근에 접수된 신청이 있습니다.",
+      "limit": 60,
+      "group": "contacts",
+      "kind": "text"
+    },
+    {
+      "key": "metaTitle",
+      "group": "nav",
+      "base": "120겹파이 샵인샵 | 커피 한 잔에 파이 하나 더!",
+      "kind": "text",
+      "limit": 85,
+      "label": "공유 제목"
+    },
+    {
+      "key": "metaDesc",
+      "group": "nav",
+      "base": "우리 카페의 파이 판매량별 월 매출을 계산하고 120겹파이 샵인샵 도입 비용과 매장 사례를 확인해 보세요.",
+      "kind": "text",
+      "limit": 230,
+      "label": "공유 설명"
+    },
+    {
+      "key": "contactPlace0",
+      "group": "contacts",
+      "base": "성함",
+      "kind": "text",
+      "limit": 25,
+      "label": "성함 입력 안내"
+    },
+    {
+      "key": "contactPlace1",
+      "group": "contacts",
+      "base": "010-0000-0000",
+      "kind": "text",
+      "limit": 25,
+      "label": "휴대폰 입력 안내"
+    },
+    {
+      "key": "contactPlace2",
+      "group": "contacts",
+      "base": "매장 지역 (시·군·구)",
+      "kind": "text",
+      "limit": 25,
+      "label": "매장 지역 입력 안내"
+    },
+    {
+      "key": "contactPlace3",
+      "group": "contacts",
+      "base": "휴대폰 번호",
+      "kind": "text",
+      "limit": 25,
+      "label": "PC 연락처 입력 안내"
+    },
+    {
+      "key": "goal0",
+      "group": "calc",
+      "base": "하루 주문",
+      "kind": "text",
+      "limit": 48,
+      "label": "기존 주문 입력명"
+    },
+    {
+      "key": "goal1",
+      "group": "calc",
+      "base": "이 중",
+      "kind": "text",
+      "limit": 48,
+      "label": "주문 수 앞 문구"
+    },
+    {
+      "key": "goal2",
+      "group": "calc",
+      "base": "에 추가하면",
+      "kind": "text",
+      "limit": 48,
+      "label": "주문 수 뒤 문구"
+    },
+    {
+      "key": "goal3",
+      "group": "calc",
+      "base": "목표 주문 비중은",
+      "kind": "text",
+      "limit": 48,
+      "label": "주문 비중 설명"
+    },
+    {
+      "key": "goal4",
+      "group": "calc",
+      "base": "입니다.",
+      "kind": "text",
+      "limit": 48,
+      "label": "주문 비중 뒤 문구"
+    },
+    {
+      "key": "goal5",
+      "group": "calc",
+      "base": "모든 주문에 한 개씩 팔아도",
+      "kind": "text",
+      "limit": 48,
+      "label": "목표 초과 안내"
+    },
+    {
+      "key": "goal6",
+      "group": "calc",
+      "base": "를 더 팔아야 합니다.",
+      "kind": "text",
+      "limit": 48,
+      "label": "추가 판매량 설명"
+    }
+  ]
+}

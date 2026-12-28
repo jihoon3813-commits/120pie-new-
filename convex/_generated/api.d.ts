@@ -26,6 +26,7 @@ import type * as notices from "../notices.js";
 import type * as orders from "../orders.js";
 import type * as partners from "../partners.js";
 import type * as payments from "../payments.js";
+import type * as pieV4 from "../pieV4.js";
 import type * as popups from "../popups.js";
 import type * as products from "../products.js";
 import type * as smsSettings from "../smsSettings.js";
@@ -58,6 +59,7 @@ declare const fullApi: ApiFromModules<{
   orders: typeof orders;
   partners: typeof partners;
   payments: typeof payments;
+  pieV4: typeof pieV4;
   popups: typeof popups;
   products: typeof products;
   smsSettings: typeof smsSettings;
