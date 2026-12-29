@@ -2853,6 +2853,9 @@
 .pie-v4-app .packageTable {
   border-collapse: collapse;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  table-layout: fixed;
   font-size: 21px;
   text-align: left;
 }
@@ -2861,6 +2864,7 @@
   font-weight: 840;
   font-size: 28px;
   margin-bottom: 17px;
+  color: var(--ink);
 }
 .pie-v4-app .packageTable tr {
   border-bottom: 1px solid #c3cbde;
@@ -2871,6 +2875,10 @@
 .pie-v4-app .packageTable th,
 .pie-v4-app .packageTable td {
   padding: 19px 5%;
+  min-width: 0;
+  border-bottom: 0;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 .pie-v4-app .packageTable th {
   background: #e6ebf8;
@@ -2881,6 +2889,9 @@
 }
 .pie-v4-app .packageTable td {
   background: white;
+  color: var(--ink);
+  font-weight: 560;
+  line-height: 1.55;
 }
 .pie-v4-app .investment .annotation {
   width: 100%;
@@ -3562,18 +3573,29 @@
   }
   .pie-v4-app .packageTable caption {
     font-size: 22px;
+    margin-bottom: 12px;
   }
   .pie-v4-app .packageTable {
-    font-size: 17px;
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    font-size: 15px;
   }
   .pie-v4-app .packageTable th,
 .pie-v4-app .packageTable td {
-    padding: 15px 4%;
+    padding: 14px 12px;
+    vertical-align: middle;
+    line-height: 1.5;
   }
   .pie-v4-app .packageTable th {
-    width: 31%;
-    font-size: 16px;
-    padding-inline: 5px;
+    width: 30%;
+    font-size: 14px;
+    padding-inline: 8px;
+  }
+  .pie-v4-app .packageTable td {
+    width: 70%;
+    font-size: 14.5px;
+    color: var(--ink);
   }
   .pie-v4-app .investment .annotation {
     text-align: left;
