@@ -46,6 +46,11 @@ import {
   type Content,
   type Materials,
 } from "@/lib/landing-v4-ad/info";
+import {
+  KOREA_REGIONS,
+  formatRegionValue,
+  getSigunguList,
+} from "@/lib/landing-v4-ad/regions";
 import { useCampaignMotion } from "./motion";
 import "./styles.css";
 
@@ -587,8 +592,14 @@ function formatTel(x: string) {
   return [d.slice(0, 3), d.slice(3, 7), d.slice(7)].filter(Boolean).join("-");
 }
 
-type Contact = { name: string; phone: string; region: string; agree: boolean };
-const blank: Contact = { name: "", phone: "", region: "", agree: false };
+type Contact = {
+  name: string;
+  phone: string;
+  sido: string;
+  sigungu: string;
+  agree: boolean;
+};
+const blank: Contact = { name: "", phone: "", sido: "", sigungu: "", agree: false };
 
 function LeadFields({
   val,
@@ -606,44 +617,93 @@ function LeadFields({
   compact?: boolean;
 }) {
   const { t } = useAd();
-  const fields = [
-    ["name", "성함", t("contactPlace0"), "name"],
-    ["phone", "휴대폰 번호", t("contactPlace1"), "tel"],
-    ["region", "매장 지역", t("contactPlace2"), "address-level2"],
-  ] as const;
+  const sigunguOptions = getSigunguList(val.sido);
+
+  const handleSidoChange = (nextSido: string) => {
+    const list = getSigunguList(nextSido);
+    const autoSigungu = list.length === 1 ? list[0] : "";
+    change({ ...val, sido: nextSido, sigungu: autoSigungu });
+  };
 
   return (
     <>
-      {fields.map(([k, label, placeholder, auto]) => (
-        <label key={k} className={"entry " + k}>
-          <span>{label}</span>
-          <input
-            name={k}
-            aria-label={label}
-            placeholder={
-              compact && k === "phone" ? t("contactPlace3") : placeholder
-            }
+      <label className="entry name">
+        <span>성함</span>
+        <input
+          name="name"
+          aria-label="성함"
+          placeholder={t("contactPlace0")}
+          required
+          maxLength={30}
+          autoComplete="name"
+          type="text"
+          value={val.name}
+          onChange={(e) => change({ ...val, name: e.target.value })}
+        />
+      </label>
+      <label className="entry phone">
+        <span>휴대폰 번호</span>
+        <input
+          name="phone"
+          aria-label="휴대폰 번호"
+          placeholder={compact ? t("contactPlace3") : t("contactPlace1")}
+          required
+          maxLength={13}
+          autoComplete="tel"
+          type="tel"
+          inputMode="tel"
+          pattern="01[016789]-[0-9]{3,4}-[0-9]{4}"
+          title="010으로 시작하는 휴대폰 번호를 입력해 주세요."
+          value={val.phone}
+          onChange={(e) => change({ ...val, phone: formatTel(e.target.value) })}
+        />
+      </label>
+      <div className="entry region">
+        <span>매장 지역</span>
+        <div className="region-selects">
+          <select
+            name="sido"
+            aria-label="시·도 선택"
             required
-            maxLength={k === "phone" ? 13 : 30}
-            autoComplete={auto}
-            type={k === "phone" ? "tel" : "text"}
-            inputMode={k === "phone" ? "tel" : "text"}
-            pattern={k === "phone" ? "01[016789]-[0-9]{3,4}-[0-9]{4}" : undefined}
-            title={
-              k === "phone"
-                ? "010으로 시작하는 휴대폰 번호를 입력해 주세요."
-                : label
-            }
-            value={val[k]}
-            onChange={(e) =>
-              change({
-                ...val,
-                [k]: k === "phone" ? formatTel(e.target.value) : e.target.value,
-              })
-            }
-          />
-        </label>
-      ))}
+            value={val.sido}
+            data-empty={!val.sido ? "true" : undefined}
+            onChange={(e) => handleSidoChange(e.target.value)}
+          >
+            <option value="">{compact ? "시·도" : "시·도 선택"}</option>
+            {KOREA_REGIONS.map((r) => (
+              <option key={r.sido} value={r.sido}>
+                {compact ? r.short : r.sido}
+              </option>
+            ))}
+          </select>
+          <select
+            name="sigungu"
+            aria-label="시·군·구 선택"
+            required
+            disabled={!val.sido || val.sido === "세종특별자치시"}
+            value={val.sigungu}
+            data-empty={!val.sigungu ? "true" : undefined}
+            onChange={(e) => change({ ...val, sigungu: e.target.value })}
+          >
+            <option value="">
+              {!val.sido
+                ? compact
+                  ? "시·군·구"
+                  : "시·도를 먼저 선택"
+                : val.sido === "세종특별자치시"
+                  ? "세종시 전체"
+                  : compact
+                    ? "시·군·구"
+                    : "시·군·구 선택"}
+            </option>
+            {sigunguOptions.map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
       <div className="agree">
         <label>
           <input
@@ -1685,13 +1745,14 @@ function MainLanding({
     }
     if (lock.current) return;
     const cleanPhone = val.phone.replace(/\D/g, "");
+    const regionValue = formatRegionValue(val.sido, val.sigungu);
     if (
       !val.name.trim() ||
-      !val.region.trim() ||
+      !regionValue ||
       !/^01[016789]\d{7,8}$/.test(cleanPhone) ||
       !val.agree
     ) {
-      setErr("성함, 휴대폰 번호, 매장 지역과 동의를 확인해 주세요.");
+      setErr("성함, 휴대폰 번호, 시·도/시·군·구와 동의를 확인해 주세요.");
       return;
     }
 
@@ -1713,7 +1774,7 @@ function MainLanding({
         body: JSON.stringify({
           name: val.name.trim(),
           phone: val.phone,
-          region: val.region.trim(),
+          region: regionValue,
           type: `120겹파이 샵인샵 v4 (${place})`,
           consent: val.agree,
           landingSlug: slug,

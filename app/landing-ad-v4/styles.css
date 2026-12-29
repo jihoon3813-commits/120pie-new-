@@ -409,7 +409,8 @@
   display: block;
   min-width: 0;
 }
-.pie-v4-app .entry input {
+.pie-v4-app .entry input,
+.pie-v4-app .entry select {
   display: block;
   width: 100%;
   border-radius: 9px;
@@ -421,24 +422,53 @@
   padding: 0 15px;
   font-weight: 550;
 }
+.pie-v4-app .entry select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 30px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 7.5 5 5 5-5' fill='none' stroke='%23121d56' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 10px center/14px;
+  cursor: pointer;
+}
+.pie-v4-app .entry select[data-empty="true"] {
+  color: #79756e;
+}
+.pie-v4-app .entry select:disabled {
+  background-color: #f3f2ed;
+  color: #9e9a92;
+  cursor: not-allowed;
+}
+.pie-v4-app .region-selects {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 8px;
+}
 .pie-v4-app .entry input::placeholder {
   color: #79756e;
 }
 .pie-v4-app .dock-form .entry {
-  flex: 1 1 17%;
+  flex: 1 1 14%;
   min-width: 0;
 }
 .pie-v4-app .dock-form .entry.phone {
-  flex: 1.22 1 21%;
+  flex: 1.18 1 18%;
 }
 .pie-v4-app .dock-form .entry.region {
-  flex: 1.15 1 19%;
+  flex: 1.55 1 25%;
 }
 .pie-v4-app .dock-form .entry span {
   display: none;
 }
-.pie-v4-app .dock-form .entry input {
+.pie-v4-app .dock-form .entry input,
+.pie-v4-app .dock-form .entry select {
   border-color: transparent;
+}
+.pie-v4-app .dock-form .region-selects {
+  gap: 6px;
+}
+.pie-v4-app .dock-form .entry select {
+  padding: 0 26px 0 11px;
+  font-size: 16px;
+  background-position: right 8px center;
 }
 .pie-v4-app .agree {
   gap: 6px;
@@ -1042,7 +1072,8 @@
 .pie-v4-app .popup .agree {
   margin: 4px 0;
 }
-.pie-v4-app .popup .entry input {
+.pie-v4-app .popup .entry input,
+.pie-v4-app .popup .entry select {
   height: 49px;
 }
 .pie-v4-app .terms dl {
@@ -1077,11 +1108,15 @@
     display: none;
   }
   .pie-v4-app .dock-form .entry.region {
-    flex-basis: 24%;
+    flex-basis: 30%;
   }
-  .pie-v4-app .dock-form .entry input {
+  .pie-v4-app .dock-form .entry input,
+  .pie-v4-app .dock-form .entry select {
     padding: 0 11px;
-    font-size: 16px;
+    font-size: 15px;
+  }
+  .pie-v4-app .dock-form .entry select {
+    padding-right: 22px;
   }
   .pie-v4-app .intro {
     padding-left: 1%;
