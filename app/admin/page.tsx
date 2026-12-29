@@ -5573,7 +5573,7 @@ export default function AdminPage() {
     const pathSegments = path.split("/").filter(Boolean);
     const RESERVED = new Set([
       "admin", "api", "brand", "contract", "costs", "faq", "franchise",
-      "gateway", "l", "landing-ad", "landing-ad-v4", "login", "menu", "partner", "portal", "proposal",
+      "gateway", "l", "landing-ad", "landing-ad-v4", "login", "menu", "partner", "pie", "portal", "proposal",
       "proposal2", "stores", "v3", "pink", "yellow", "landing-v2", "landing-v4", "landing-v6"
     ]);
     const isBranch = !!e.partnerId || (pathSegments.length === 1 && !RESERVED.has(pathSegments[0]?.toLowerCase()));
@@ -10023,8 +10023,8 @@ export default function AdminPage() {
                                     {inq.landingSlug && (
                                       <span className="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-[10px] w-fit">
                                         {inq.adChannel ? `[${inq.adChannel}] ` : ""}
-                                        {inq.landingSlug === "landing-ad" || inq.landingSlug === "landing-ad-v4"
-                                          ? `/${inq.landingSlug}`
+                                        {inq.landingSlug === "landing-ad" || inq.landingSlug === "pie" || inq.landingSlug === "landing-ad-v4"
+                                          ? `/${inq.landingSlug === "landing-ad-v4" ? "pie" : inq.landingSlug}`
                                           : `/l/${inq.landingSlug}`}
                                       </span>
                                     )}

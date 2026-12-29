@@ -57,8 +57,8 @@ export default function TrackPageView() {
 
         if (pathname === "/landing-ad" || pathname === "/ad") {
           landingSlug = "landing-ad";
-        } else if (pathname === "/landing-ad-v4") {
-          landingSlug = "landing-ad-v4";
+        } else if (pathname === "/pie" || pathname === "/landing-ad-v4") {
+          landingSlug = "pie";
         } else if (pathname.startsWith("/l/")) {
           landingSlug = pathname.slice(3).split("/")[0].toLowerCase();
         }
@@ -67,7 +67,7 @@ export default function TrackPageView() {
         const pathSegments = pathname.split("/").filter(Boolean);
         const RESERVED = new Set([
           "ad", "admin", "api", "brand", "contract", "costs", "faq", "franchise",
-          "gateway", "l", "landing-ad", "landing-ad-v4", "login", "menu", "partner", "portal",
+          "gateway", "l", "landing-ad", "landing-ad-v4", "login", "menu", "partner", "pie", "portal",
           "proposal", "proposal2", "stores", "v3", "pink", "yellow",
           "landing-v2", "landing-v4", "landing-v5", "landing-v6"
         ]);

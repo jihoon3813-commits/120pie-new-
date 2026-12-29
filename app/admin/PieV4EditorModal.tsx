@@ -197,7 +197,7 @@ function PreviewModal({
             key={mobile ? "mobile" : "desktop"}
             title="변경한 랜딩"
             ref={frame}
-            src="/landing-ad-v4/preview"
+            src="/pie/preview"
             className={
               mobile
                 ? "w-[390px] h-full max-w-full bg-white rounded-3xl border-[6px] border-slate-800 shadow-2xl"

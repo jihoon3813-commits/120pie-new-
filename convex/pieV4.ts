@@ -14,7 +14,8 @@ const ALLOWED_MIME_PREFIXES = [
 
 function normalizeKey(raw?: string): string {
   const k = (raw || BASE_KEY).trim().toLowerCase();
-  return k || BASE_KEY;
+  if (!k || k === "pie") return BASE_KEY;
+  return k;
 }
 
 export const getPublicConfig = query({

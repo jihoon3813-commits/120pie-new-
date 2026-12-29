@@ -98,7 +98,7 @@ function trackPhoneClick(landingConfig?: PieV4LandingConfig) {
   if (window.frameElement || window.location.pathname.includes("/preview")) {
     return;
   }
-  const slug = landingConfig?.slug || "landing-ad-v4";
+  const slug = landingConfig?.slug || "pie";
   pushDataLayer("phone_click", "전화연결", slug);
   try {
     const params = new URLSearchParams(window.location.search);
@@ -812,7 +812,7 @@ function Hero({
 }) {
   const { t, n, raw } = useAd();
   const phone = "tel:" + raw.tel.replace(/-/g, "");
-  const slug = landingConfig?.slug || "landing-ad-v4";
+  const slug = landingConfig?.slug || "pie";
 
   const navList = nav(t);
   const [index, setIndex] = useState(start);
@@ -1650,7 +1650,7 @@ export default function PieV4LandingClient({
   media?: Materials;
   landingConfig?: PieV4LandingConfig;
 }) {
-  const configKey = (landingConfig?.slug || "landing-ad-v4").toLowerCase();
+  const configKey = (landingConfig?.slug || "pie").toLowerCase();
   const remoteConfig = useQuery(
     api.pieV4.getPublicConfig,
     preview ? "skip" : { configKey },
@@ -1701,7 +1701,7 @@ function MainLanding({
 }) {
   const { t, raw } = useAd();
   const phone = "tel:" + raw.tel.replace(/-/g, "");
-  const slug = landingConfig?.slug || "landing-ad-v4";
+  const slug = landingConfig?.slug || "pie";
 
   useCampaignMotion();
 

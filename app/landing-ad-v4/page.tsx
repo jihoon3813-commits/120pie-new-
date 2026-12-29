@@ -1,26 +1,7 @@
-import type { Metadata } from "next";
-import PieV4LandingClient from "./PieV4LandingClient";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "120겹파이 샵인샵 | 기존 카페 디저트 매출 솔루션",
-  description:
-    "기존 카페에 바로 더하는 120겹파이 샵인샵. 월 매출 계산기, 매장 사례, 도입 비용 안내 및 무료 상담.",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
-
-export default function LandingAdV4Page() {
-  return (
-    <PieV4LandingClient
-      landingConfig={{
-        slug: "landing-ad-v4",
-        title: "120겹파이 샵인샵 광고 랜딩 v4",
-        channel: "direct",
-      }}
-    />
-  );
+export default function LandingAdV4RedirectPage() {
+  redirect("/pie");
 }

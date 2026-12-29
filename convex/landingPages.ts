@@ -72,29 +72,44 @@ export const ensureDefaultBase = mutation({
       existingAd = await ctx.db.get(id);
     }
 
-    const existingV4 = await ctx.db
+    const existingPie = await ctx.db
       .query("landingPages")
-      .withIndex("by_slug", (q) => q.eq("slug", "landing-ad-v4"))
+      .withIndex("by_slug", (q) => q.eq("slug", "pie"))
       .unique();
 
-    if (!existingV4) {
-      await ctx.db.insert("landingPages", {
-        slug: "landing-ad-v4",
-        title: "120겹파이 샵인샵 광고 랜딩 v4",
-        templateKey: "landing-ad-v4",
-        isBase: true,
-        channel: "direct",
-        campaignName: "샵인샵 광고 랜딩 v4",
-        utmSource: "direct",
-        utmMedium: "landing",
-        utmCampaign: "base_landing_ad_v4",
-        customTitle: "120겹파이 샵인샵 | 기존 카페 디저트 매출 솔루션",
-        customDescription: "기존 카페에 바로 더하는 120겹파이 샵인샵. 월 매출 계산기, 매장 사례, 도입 비용 안내 및 무료 상담.",
-        memo: "첨부 패키지 기반 v4 광고 랜딩페이지 (/landing-ad-v4). 문구·매출 수치·사진/영상·매장 사례를 실시간 편집할 수 있습니다.",
-        isActive: true,
-        createdAt: now,
-        updatedAt: now,
-      });
+    if (!existingPie) {
+      const legacyV4 = await ctx.db
+        .query("landingPages")
+        .withIndex("by_slug", (q) => q.eq("slug", "landing-ad-v4"))
+        .unique();
+
+      if (legacyV4) {
+        await ctx.db.patch(legacyV4._id, {
+          slug: "pie",
+          title: "120겹파이 샵인샵 광고 랜딩",
+          memo: "기본 샵인샵 광고 랜딩페이지 (/pie). 문구·매출 수치·사진/영상·매장 사례를 실시간 편집할 수 있습니다.",
+          utmCampaign: "base_pie",
+          updatedAt: now,
+        });
+      } else {
+        await ctx.db.insert("landingPages", {
+          slug: "pie",
+          title: "120겹파이 샵인샵 광고 랜딩",
+          templateKey: "landing-ad-v4",
+          isBase: true,
+          channel: "direct",
+          campaignName: "샵인샵 광고 랜딩",
+          utmSource: "direct",
+          utmMedium: "landing",
+          utmCampaign: "base_pie",
+          customTitle: "120겹파이 샵인샵 | 기존 카페 디저트 매출 솔루션",
+          customDescription: "기존 카페에 바로 더하는 120겹파이 샵인샵. 월 매출 계산기, 매장 사례, 도입 비용 안내 및 무료 상담.",
+          memo: "기본 샵인샵 광고 랜딩페이지 (/pie). 문구·매출 수치·사진/영상·매장 사례를 실시간 편집할 수 있습니다.",
+          isActive: true,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
     }
 
     return existingAd?._id ?? null;
@@ -267,7 +282,11 @@ export const remove = mutation({
     if (!existing) {
       throw new Error("랜딩페이지를 찾을 수 없습니다.");
     }
-    if (existing.slug === "landing-ad" || existing.slug === "landing-ad-v4") {
+    if (
+      existing.slug === "landing-ad" ||
+      existing.slug === "landing-ad-v4" ||
+      existing.slug === "pie"
+    ) {
       throw new Error(`기본 광고 랜딩페이지(/${existing.slug})는 삭제할 수 없습니다.`);
     }
     await ctx.db.delete(args.id);

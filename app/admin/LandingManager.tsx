@@ -78,7 +78,7 @@ function getDatesBetween(startStr: string, endStr: string): string[] {
 
 function getLandingPublicPath(slug: string): string {
   if (slug === "landing-ad") return "/landing-ad";
-  if (slug === "landing-ad-v4") return "/landing-ad-v4";
+  if (slug === "pie" || slug === "landing-ad-v4") return "/pie";
   return `/l/${slug}`;
 }
 
@@ -88,10 +88,13 @@ function getLandingPublicUrl(slug: string, origin?: string): string {
 }
 
 function deriveEventLandingSlug(ev: any): string | null {
-  if (ev.landingSlug) return String(ev.landingSlug).toLowerCase();
+  if (ev.landingSlug) {
+    const s = String(ev.landingSlug).toLowerCase();
+    return s === "landing-ad-v4" ? "pie" : s;
+  }
   const p = String(ev.path || "");
   if (p === "/landing-ad" || p === "/ad") return "landing-ad";
-  if (p === "/landing-ad-v4") return "landing-ad-v4";
+  if (p === "/pie" || p === "/landing-ad-v4") return "pie";
   if (p.startsWith("/l/")) return p.slice(3).split("/")[0].toLowerCase() || null;
   return null;
 }
@@ -164,14 +167,14 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
   const toggleLandingActive = useMutation(api.landingPages.toggleActive);
   const removeLanding = useMutation(api.landingPages.remove);
 
-  // Ensure default /landing-ad and /landing-ad-v4 base records exist
+  // Ensure default /landing-ad and /pie base records exist
   const [seeded, setSeeded] = useState(false);
   useEffect(() => {
     if (seeded) return;
     if (rawLandingPages !== undefined) {
       const hasBaseAd = rawLandingPages.some((p: any) => p.slug === "landing-ad");
-      const hasBaseV4 = rawLandingPages.some((p: any) => p.slug === "landing-ad-v4");
-      if (!hasBaseAd || !hasBaseV4) {
+      const hasBasePie = rawLandingPages.some((p: any) => p.slug === "pie");
+      if (!hasBaseAd || !hasBasePie) {
         setSeeded(true);
         ensureDefaultBase().catch(() => {});
       } else {
@@ -500,8 +503,8 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
     const basePrefix =
       source.slug === "landing-ad"
         ? "ad"
-        : source.slug === "landing-ad-v4"
-          ? "v4"
+        : source.slug === "pie" || source.slug === "landing-ad-v4"
+          ? "pie"
           : source.slug;
     const suggestedSlug = `${basePrefix}-${defaultChannel}-${suffix}`;
     const chLabel = getChannelMeta(defaultChannel).label.split(" ")[0];
@@ -542,8 +545,8 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
       const basePrefix =
         cloneSource.slug === "landing-ad"
           ? "ad"
-          : cloneSource.slug === "landing-ad-v4"
-            ? "v4"
+          : cloneSource.slug === "pie" || cloneSource.slug === "landing-ad-v4"
+            ? "pie"
             : cloneSource.slug;
       const nextSlug = `${basePrefix}-${nextChannel}-${suffix}`;
       setFormSlug(nextSlug);
@@ -648,8 +651,8 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
   };
 
   const handleDelete = async (lp: any) => {
-    if (lp.slug === "landing-ad" || lp.slug === "landing-ad-v4") {
-      alert(`기본 광고 랜딩페이지(/${lp.slug})는 삭제할 수 없습니다.`);
+    if (lp.slug === "landing-ad" || lp.slug === "pie" || lp.slug === "landing-ad-v4") {
+      alert(`기본 광고 랜딩페이지(/${lp.slug === "landing-ad-v4" ? "pie" : lp.slug})는 삭제할 수 없습니다.`);
       return;
     }
     if (!confirm(`'${lp.title}' 랜딩페이지를 삭제하시겠습니까?\n삭제 후 해당 링크(/l/${lp.slug})는 접속할 수 없게 됩니다.`)) {
@@ -724,26 +727,26 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <a
-            href="/landing-ad-v4"
+            href="/pie"
             target="_blank"
             rel="noopener noreferrer"
             className="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-all"
           >
             <ExternalLink size={14} />
-            <span>v4 랜딩 열기</span>
+            <span>/pie 열기</span>
           </a>
           <button
             onClick={() =>
               setEditorTarget({
-                configKey: "landing-ad-v4",
-                title: "120겹파이 샵인샵 광고 랜딩 v4 (기본)",
-                publicPath: "/landing-ad-v4",
+                configKey: "pie",
+                title: "120겹파이 샵인샵 광고 랜딩",
+                publicPath: "/pie",
               })
             }
             className="px-3.5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-black inline-flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
           >
             <SlidersHorizontal size={14} />
-            <span>v4 문구·소재 편집</span>
+            <span>문구·소재 편집</span>
           </button>
           <a
             href="/landing-ad"
@@ -1215,7 +1218,7 @@ function LandingManagerInner({ inquiries, onTriggerToast }: LandingManagerProps)
                           >
                             <Edit size={13} />
                           </button>
-                          {lp.slug !== "landing-ad" && lp.slug !== "landing-ad-v4" && (
+                          {lp.slug !== "landing-ad" && lp.slug !== "pie" && lp.slug !== "landing-ad-v4" && (
                             <button
                               onClick={() => handleDelete(lp)}
                               className="p-1.5 rounded-lg border border-red-200 hover:bg-red-50 text-red-500 cursor-pointer"
