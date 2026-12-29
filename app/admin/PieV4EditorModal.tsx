@@ -41,6 +41,7 @@ import {
   type Snapshot,
 } from "@/lib/landing-v4-ad/campaign";
 import {
+  V4_IMAGE_BASE,
   fallbackPhoto,
   groupFor,
   groupNames,
@@ -389,11 +390,13 @@ function CopyEditorPanel({
   media,
   onToast,
   onMetaChange,
+  jumpToHeroSeq,
 }: {
   configKey: string;
   media: Materials;
   onToast: (msg: string) => void;
   onMetaChange: (text: string) => void;
+  jumpToHeroSeq: number;
 }) {
   const remoteCopy = useQuery(api.pieV4.getAdminCopy, { configKey });
   const saveCopy = useMutation(api.pieV4.saveCopy);
@@ -442,6 +445,14 @@ function CopyEditorPanel({
       syncFromRemote(remoteCopy);
     }
   }, [remoteCopy, snapshot]);
+
+  useEffect(() => {
+    if (jumpToHeroSeq > 0) {
+      setArea("hero");
+      setFind("");
+      setOnlyChanged(false);
+    }
+  }, [jumpToHeroSeq]);
 
   useEffect(() => {
     if (!snapshot) return;
@@ -1173,14 +1184,125 @@ function CopyEditorPanel({
   );
 }
 
+function HeroImpactComposite({
+  flavour1,
+  flavour2,
+  curveText,
+  compact = false,
+}: {
+  flavour1: string;
+  flavour2: string;
+  curveText?: string;
+  compact?: boolean;
+}) {
+  return (
+    <div
+      className="relative w-full h-full overflow-hidden select-none"
+      style={{
+        background:
+          "radial-gradient(ellipse 62% 86% at 72% 44%, #2349b7, #172c83 56%, #0b1749 100%)",
+      }}
+    >
+      {/* Subtle blurred cinema.webp underneath, matching .stage.impact .film */}
+      <img
+        src={`${V4_IMAGE_BASE}/cinema.webp`}
+        alt=""
+        className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity blur-[3px] scale-105"
+      />
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(100deg, #071341dd 12%, #0b1e5c44 68%, #09133a55)",
+        }}
+      />
+
+      {/* Yellow Sun Plate */}
+      <div
+        className={
+          compact
+            ? "absolute right-[10%] top-1/2 -translate-y-1/2 w-[56%] aspect-square rounded-full bg-[#ffdc1b] shadow-md"
+            : "absolute right-[11%] top-1/2 -translate-y-1/2 w-[44%] max-w-[240px] aspect-square rounded-full bg-[#ffdc1b] shadow-xl"
+        }
+      >
+        {!compact && curveText && (
+          <div className="absolute -top-5 left-1/2 -translate-x-1/2 text-[10px] font-black tracking-[0.2em] text-[#ffdc1b] whitespace-nowrap opacity-95">
+            {curveText}
+          </div>
+        )}
+      </div>
+
+      {/* Far Pie (flavour2) */}
+      <img
+        src={`${V4_IMAGE_BASE}/${flavour2}.webp`}
+        alt=""
+        className={
+          compact
+            ? "absolute right-[4%] top-[10%] w-[42%] object-contain drop-shadow-md rotate-[8deg]"
+            : "absolute right-[7%] top-[10%] w-[31%] max-w-[175px] object-contain drop-shadow-2xl rotate-[8deg]"
+        }
+      />
+      {/* Near Pie (flavour1) */}
+      <img
+        src={`${V4_IMAGE_BASE}/${flavour1}.webp`}
+        alt=""
+        className={
+          compact
+            ? "absolute right-[24%] bottom-[6%] w-[44%] object-contain drop-shadow-md -rotate-[10deg]"
+            : "absolute right-[22%] bottom-[6%] w-[33%] max-w-[185px] object-contain drop-shadow-2xl -rotate-[10deg]"
+        }
+      />
+
+      {/* Left Mini Copy Silhouette (so user instantly recognizes Hero slide 1) */}
+      <div
+        className={
+          compact
+            ? "absolute left-[7%] top-1/2 -translate-y-1/2 space-y-0.5 max-w-[42%]"
+            : "absolute left-[8%] top-1/2 -translate-y-1/2 space-y-1.5 max-w-[44%]"
+        }
+      >
+        <div
+          className={
+            compact
+              ? "text-[6px] font-bold text-[#ffdc1b] leading-none truncate"
+              : "text-[11px] font-extrabold text-[#ffdc1b] leading-tight"
+          }
+        >
+          120겹파이 샵인샵
+        </div>
+        <div
+          className={
+            compact
+              ? "text-[9px] font-black text-white leading-[1.08]"
+              : "text-xl sm:text-2xl font-black text-white leading-[1.12] tracking-tight"
+          }
+        >
+          커피 한 잔에
+          <br />
+          <span className="text-[#ffdc1b]">파이 하나 더!</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function MediaEditorPanel({
   configKey,
   items,
+  copyVars,
   onToast,
+  onJumpToHeroCopy,
 }: {
   configKey: string;
   items: Materials;
+  copyVars: {
+    fly: string;
+    flavour1: string;
+    flavour2: string;
+    curve: string;
+  };
   onToast: (msg: string) => void;
+  onJumpToHeroCopy: () => void;
 }) {
   const generateUploadUrl = useMutation(api.pieV4.generateUploadUrl);
   const saveMedia = useMutation(api.pieV4.saveMedia);
@@ -1190,6 +1312,7 @@ function MediaEditorPanel({
   const [slot, setSlot] = useState<Slot>("hero");
   const [choice, setChoice] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
+  const [showHiddenHeroBase, setShowHiddenHeroBase] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ text: string; type: "info" | "success" | "error" } | null>(null);
   const [version, setVersion] = useState(0);
@@ -1198,6 +1321,7 @@ function MediaEditorPanel({
   useEffect(() => {
     setChoice(null);
     setNotice(null);
+    setShowHiddenHeroBase(false);
     if (fileInputRef.current) fileInputRef.current.value = "";
   }, [slot]);
 
@@ -1213,6 +1337,10 @@ function MediaEditorPanel({
 
   const currentItem = items[slot];
   const isStore = slot.startsWith("store");
+  const isHeroImpactActive =
+    slot === "hero" && copyVars.fly === "on" && !currentItem?.file && !previewUrl;
+  const flavour1Name = menu.find((m) => m.id === copyVars.flavour1)?.name || copyVars.flavour1;
+  const flavour2Name = menu.find((m) => m.id === copyVars.flavour2)?.name || copyVars.flavour2;
   const acceptImages = "image/jpeg,image/png,image/webp";
   const accept = photoOnly(slot)
     ? acceptImages
@@ -1429,7 +1557,13 @@ function MediaEditorPanel({
                 }`}
               >
                 <div className="relative aspect-[4/3] bg-slate-100 flex items-center justify-center overflow-hidden">
-                  {thumb ? (
+                  {s === "hero" && !item?.file && copyVars.fly === "on" ? (
+                    <HeroImpactComposite
+                      flavour1={copyVars.flavour1}
+                      flavour2={copyVars.flavour2}
+                      compact
+                    />
+                  ) : thumb ? (
                     movie ? (
                       <div className="w-full h-full bg-slate-900 text-white flex flex-col items-center justify-center gap-1">
                         <Video size={20} className="text-[#FED422]" />
@@ -1451,11 +1585,15 @@ function MediaEditorPanel({
                       </span>
                     </div>
                   )}
-                  {item?.file && (
+                  {item?.file ? (
                     <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-black shadow-xs">
                       등록됨
                     </span>
-                  )}
+                  ) : s === "hero" && copyVars.fly === "on" ? (
+                    <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-[#0F172A]/90 text-[#FED422] text-[9px] font-black shadow-xs">
+                      파이모션
+                    </span>
+                  ) : null}
                 </div>
                 <div className="px-2 py-1.5">
                   <div
@@ -1489,55 +1627,122 @@ function MediaEditorPanel({
                   {labels[slot]}
                 </h3>
               </div>
-              <span
-                className={`px-2.5 py-1 rounded-full text-[11px] font-black ${
-                  previewUrl
-                    ? "bg-amber-100 text-amber-800"
+              <div className="flex flex-wrap items-center gap-2">
+                {isHeroImpactActive && (
+                  <div className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+                    <button
+                      type="button"
+                      onClick={() => setShowHiddenHeroBase(false)}
+                      className={`px-2.5 py-1 rounded-md text-[10px] font-bold cursor-pointer transition-all ${
+                        !showHiddenHeroBase
+                          ? "bg-[#0F172A] text-white"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      실제 노출 화면
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowHiddenHeroBase(true)}
+                      className={`px-2.5 py-1 rounded-md text-[10px] font-bold cursor-pointer transition-all ${
+                        showHiddenHeroBase
+                          ? "bg-[#0F172A] text-white"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      배경 원본 (흐림 처리됨)
+                    </button>
+                  </div>
+                )}
+                <span
+                  className={`px-2.5 py-1 rounded-full text-[11px] font-black ${
+                    previewUrl
+                      ? "bg-amber-100 text-amber-800"
+                      : currentItem?.file
+                        ? "bg-emerald-100 text-emerald-700"
+                        : isHeroImpactActive
+                          ? "bg-blue-100 text-blue-800"
+                          : displaySrc
+                            ? "bg-slate-100 text-slate-600"
+                            : "bg-slate-100 text-slate-400"
+                  }`}
+                >
+                  {previewUrl
+                    ? "저장 전 미리보기"
                     : currentItem?.file
-                      ? "bg-emerald-100 text-emerald-700"
-                      : displaySrc
-                        ? "bg-slate-100 text-slate-600"
-                        : "bg-slate-100 text-slate-400"
-                }`}
-              >
-                {previewUrl
-                  ? "저장 전 미리보기"
-                  : currentItem?.file
-                    ? "직접 등록된 파일"
-                    : displaySrc
-                      ? "기본 이미지"
-                      : "미등록 (랜딩 숨김)"}
-              </span>
+                      ? "직접 등록된 파일"
+                      : isHeroImpactActive
+                        ? "기본 · 파란 배경 + 파이 모션"
+                        : displaySrc
+                          ? "기본 이미지"
+                          : "미등록 (랜딩 숨김)"}
+                </span>
+              </div>
             </div>
 
             <div className="p-5 space-y-4">
               {/* Visual Preview Box */}
-              <div className="rounded-xl bg-slate-900/5 border border-slate-200 min-h-[220px] max-h-[340px] flex items-center justify-center overflow-hidden p-3">
-                {displaySrc ? (
-                  displayIsMovie ? (
-                    <video
-                      key={displaySrc}
-                      controls
-                      src={displaySrc}
-                      playsInline
-                      className="max-h-[310px] w-full object-contain rounded-lg"
-                    />
+              {isHeroImpactActive && !showHiddenHeroBase ? (
+                <div className="rounded-xl overflow-hidden border border-slate-300 shadow-inner aspect-[16/8.2] max-h-[340px] w-full">
+                  <HeroImpactComposite
+                    flavour1={copyVars.flavour1}
+                    flavour2={copyVars.flavour2}
+                    curveText={copyVars.curve}
+                  />
+                </div>
+              ) : (
+                <div className="rounded-xl bg-slate-900/5 border border-slate-200 min-h-[220px] max-h-[340px] flex items-center justify-center overflow-hidden p-3">
+                  {displaySrc ? (
+                    displayIsMovie ? (
+                      <video
+                        key={displaySrc}
+                        controls
+                        src={displaySrc}
+                        playsInline
+                        className="max-h-[310px] w-full object-contain rounded-lg"
+                      />
+                    ) : (
+                      <img
+                        src={displaySrc}
+                        alt={`${labels[slot]} 미리보기`}
+                        className="max-h-[310px] w-full object-contain rounded-lg"
+                      />
+                    )
                   ) : (
-                    <img
-                      src={displaySrc}
-                      alt={`${labels[slot]} 미리보기`}
-                      className="max-h-[310px] w-full object-contain rounded-lg"
-                    />
-                  )
-                ) : (
-                  <div className="text-center py-8 space-y-1.5">
-                    <ImageIcon size={32} className="text-slate-300 mx-auto" />
-                    <p className="text-xs font-bold text-slate-500">
-                      사진이나 영상을 등록한 매장만 랜딩페이지에 표시됩니다.
-                    </p>
+                    <div className="text-center py-8 space-y-1.5">
+                      <ImageIcon size={32} className="text-slate-300 mx-auto" />
+                      <p className="text-xs font-bold text-slate-500">
+                        사진이나 영상을 등록한 매장만 랜딩페이지에 표시됩니다.
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {slot === "hero" && copyVars.fly === "on" && (
+                <div className="rounded-xl bg-blue-50 border border-blue-200 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-blue-900">
+                  <div className="leading-snug">
+                    {currentItem?.file || previewUrl ? (
+                      <>
+                        <strong>파이 등장 효과 켜짐</strong> — 업로드한 배너 양옆에{" "}
+                        <strong>{flavour1Name} · {flavour2Name}</strong>가 함께 표시됩니다. 배너만 단독 노출하려면 효과를 끄세요.
+                      </>
+                    ) : (
+                      <>
+                        현재 <strong>파이 등장 효과 켜짐</strong> 상태라 실제 첫 화면에는 파란 배경과{" "}
+                        <strong>{flavour1Name} · {flavour2Name}</strong>가 표시됩니다. (새 사진을 올리면 배너가 전면에 보입니다.)
+                      </>
+                    )}
                   </div>
-                )}
-              </div>
+                  <button
+                    type="button"
+                    onClick={onJumpToHeroCopy}
+                    className="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold shrink-0 cursor-pointer transition-colors"
+                  >
+                    파이 효과/제품 변경 →
+                  </button>
+                </div>
+              )}
 
               {/* Upload Zone */}
               <label className="block rounded-xl border-2 border-dashed border-slate-300 hover:border-[#0F172A] hover:bg-slate-50/80 transition-all p-4 cursor-pointer">
@@ -1757,11 +1962,30 @@ export default function PieV4EditorModal({
 }) {
   const [tab, setTab] = useState<"copy" | "assets">("copy");
   const [metaText, setMetaText] = useState("불러오는 중...");
+  const [jumpToHeroSeq, setJumpToHeroSeq] = useState(0);
 
   const adminMedia = (useQuery(api.pieV4.getAdminMedia, { configKey }) ||
     {}) as Materials;
   const publicConfig = useQuery(api.pieV4.getPublicConfig, { configKey });
   const mergedPreviewMedia = (publicConfig?.media as Materials) || adminMedia;
+
+  const heroCopyVars = useMemo(() => {
+    let edits: Edits = {};
+    if (publicConfig?.copy?.current) {
+      try {
+        edits = JSON.parse(publicConfig.copy.current) || {};
+      } catch {
+        edits = {};
+      }
+    }
+    const { raw } = campaign(edits);
+    return {
+      fly: raw.fly || "on",
+      flavour1: raw.flavour1 || "apple",
+      flavour2: raw.flavour2 || "blue",
+      curve: raw.curve || "120PIE & COFFEE",
+    };
+  }, [publicConfig?.copy?.current]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1861,6 +2085,7 @@ export default function PieV4EditorModal({
             media={mergedPreviewMedia}
             onToast={onToast}
             onMetaChange={setMetaText}
+            jumpToHeroSeq={jumpToHeroSeq}
           />
         </div>
 
@@ -1872,7 +2097,12 @@ export default function PieV4EditorModal({
           <MediaEditorPanel
             configKey={configKey}
             items={adminMedia}
+            copyVars={heroCopyVars}
             onToast={onToast}
+            onJumpToHeroCopy={() => {
+              setJumpToHeroSeq((n) => n + 1);
+              setTab("copy");
+            }}
           />
         </div>
       </div>
