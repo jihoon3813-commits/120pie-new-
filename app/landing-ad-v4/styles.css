@@ -2347,14 +2347,23 @@
   border-color: var(--navy);
   color: white;
 }
+.pie-v4-app .ticketWrap {
+  filter: drop-shadow(0 12px 15px #0a184313);
+}
 .pie-v4-app .ticket {
   padding: 42px 9%;
   background: white;
-  filter: drop-shadow(0 12px 15px #0a184313);
+  color: var(--ink);
   transform: rotate(2deg);
   font-weight: 660;
   font-size: 22px;
   position: relative;
+  isolation: isolate;
+}
+.pie-v4-app .ticket dt,
+.pie-v4-app .ticket dd,
+.pie-v4-app .ticket > div > span {
+  color: var(--ink);
 }
 .pie-v4-app .ticket:before,
 .pie-v4-app .ticket:after {
@@ -3972,7 +3981,7 @@
     animation: pie-lift 0.74s calc(0.23s + var(--beat)) var(--ease) backwards;
   }
   .pie-v4-app [data-cue="receipt"] {
-    animation: pie-print 0.88s var(--ease) backwards;
+    animation: pie-print 0.72s var(--ease) both;
   }
   .pie-v4-app [data-cue="receipt"] .ticketTop img {
     animation: pie-seal 0.46s 0.55s var(--ease) backwards;
@@ -4122,19 +4131,15 @@
 @keyframes pie-print {
   0% {
     opacity: 0.14;
-    translate: 0 -32px;
-    rotate: -6deg;
-    clip-path: inset(0 0 95% 0);
+    transform: translateY(-28px) rotate(-3deg) scale(0.98);
   }
   75% {
-    clip-path: inset(-12%);
-    rotate: 1deg;
+    opacity: 1;
+    transform: translateY(2px) rotate(2.5deg) scale(1);
   }
   100% {
     opacity: 1;
-    translate: 0;
-    rotate: 0deg;
-    clip-path: inset(-12%);
+    transform: translateY(0) rotate(2deg) scale(1);
   }
 }
 @keyframes pie-seal {

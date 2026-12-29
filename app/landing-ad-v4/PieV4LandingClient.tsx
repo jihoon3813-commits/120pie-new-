@@ -1069,30 +1069,32 @@ function Ticket() {
             ))}
           </div>
         </div>
-        <div className="ticket" aria-live="polite">
-          <div className="ticketTop">
-            <img src={`${V4_IMAGE_BASE}/seal.webp`} alt="120PIE" />
-            {t("ticketpaper")}
+        <div className="ticketWrap">
+          <div className="ticket" aria-live="polite">
+            <div className="ticketTop">
+              <img src={`${V4_IMAGE_BASE}/seal.webp`} alt="120PIE" />
+              <span>{t("ticketpaper")}</span>
+            </div>
+            <dl>
+              <dt>{t("ticketitem")}</dt>
+              <dd>{money(n.coffee)}</dd>
+              <dt>
+                {t("ticketpie")} {size}
+              </dt>
+              <dd>{money(n.price * size)}</dd>
+            </dl>
+            <div>
+              <span>{t("ticketsum")}</span>
+              <b key={size}>
+                <Count value={amount} unit="원" />
+              </b>
+            </div>
+            <p>
+              {size
+                ? t("ticketPlus").replace("{추가금액}", money(n.price * size))
+                : t("ticketZero")}
+            </p>
           </div>
-          <dl>
-            <dt>{t("ticketitem")}</dt>
-            <dd>{money(n.coffee)}</dd>
-            <dt>
-              {t("ticketpie")} {size}
-            </dt>
-            <dd>{money(n.price * size)}</dd>
-          </dl>
-          <div>
-            <span>{t("ticketsum")}</span>
-            <b key={size}>
-              <Count value={amount} unit="원" />
-            </b>
-          </div>
-          <p>
-            {size
-              ? t("ticketPlus").replace("{추가금액}", money(n.price * size))
-              : t("ticketZero")}
-          </p>
         </div>
       </div>
       <p className="annotation">
