@@ -5,16 +5,27 @@ import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import {
+  AlertCircle,
+  Calculator,
   Check,
+  ChevronDown,
+  ChevronRight,
   CircleCheck,
+  Copy,
   ExternalLink,
   Eye,
   Image as ImageIcon,
+  Layers,
   Monitor,
   RotateCcw,
   Search,
   Smartphone,
+  Sparkles,
+  Trash2,
   Type,
+  Undo2,
+  Upload,
+  Video,
   X,
 } from "lucide-react";
 import {
@@ -42,9 +53,8 @@ import {
   type Materials,
   type Slot,
 } from "@/lib/landing-v4-ad/info";
-import "./pie-v4-editor.css";
 
-const groupOrder = [
+const GROUP_ORDER = [
   "hero",
   "hero2",
   "hero3",
@@ -66,12 +76,22 @@ const groupOrder = [
   "nav",
 ];
 
+const SHORTCUT_GROUPS = new Set([
+  "hero",
+  "numbers",
+  "rows",
+  "investment",
+  "contacts",
+]);
+
 const short = (s: string) => s.normalize().replace(/[\s,]/g, "").toLowerCase();
 const formatDateTime = (v: number) =>
   new Date(v).toLocaleString("ko-KR", {
     timeZone: "Asia/Seoul",
-    dateStyle: "medium",
-    timeStyle: "short",
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   });
 
 function PreviewModal({
@@ -115,112 +135,204 @@ function PreviewModal({
   return (
     <dialog
       ref={modal}
-      className="ad-preview"
+      className="fixed inset-0 m-auto w-[96vw] max-w-[1400px] h-[94vh] max-h-[94vh] rounded-2xl overflow-hidden border border-slate-700 bg-slate-950 p-0 shadow-2xl backdrop:bg-black/80"
       aria-label="랜딩 미리보기"
       onCancel={(e) => {
         e.preventDefault();
         close();
       }}
     >
-      <div>
-        <b>저장 전 미리보기</b>
-        <span className="mode">
+      <div className="flex flex-col h-full w-full">
+        <div className="h-14 px-5 bg-[#0F172A] border-b border-slate-800 flex items-center justify-between gap-4 shrink-0">
+          <div className="flex items-center gap-2.5 text-white">
+            <span className="px-2 py-0.5 rounded-md bg-[#FED422] text-[#0F172A] text-[10px] font-black">
+              PREVIEW
+            </span>
+            <b className="text-sm font-bold">저장 전 실시간 미리보기</b>
+            <span className="hidden sm:inline text-xs text-slate-400">
+              ({groups[area]?.[0] || area} 위치로 자동 이동)
+            </span>
+          </div>
+
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-800/90 border border-slate-700">
+            <button
+              type="button"
+              onClick={() => setMobile(false)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                !mobile
+                  ? "bg-white text-[#0F172A] shadow-xs"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              <Monitor size={14} />
+              <span>PC 화면</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobile(true)}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                mobile
+                  ? "bg-white text-[#0F172A] shadow-xs"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              <Smartphone size={14} />
+              <span>모바일 (390px)</span>
+            </button>
+          </div>
+
           <button
             type="button"
-            aria-pressed={!mobile}
-            onClick={() => setMobile(false)}
+            onClick={close}
+            className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
-            <Monitor size={17} />
-            PC
+            <X size={15} />
+            <span>닫기</span>
           </button>
-          <button
-            type="button"
-            aria-pressed={mobile}
-            onClick={() => setMobile(true)}
-          >
-            <Smartphone size={17} />
-            모바일
-          </button>
-        </span>
-        <button type="button" onClick={close} aria-label="미리보기 닫기">
-          <X size={21} />
-          닫기
-        </button>
+        </div>
+
+        <div className="flex-1 bg-slate-900 flex items-center justify-center overflow-hidden p-0 sm:p-4">
+          <iframe
+            key={mobile ? "mobile" : "desktop"}
+            title="변경한 랜딩"
+            ref={frame}
+            src="/landing-ad-v4/preview"
+            className={
+              mobile
+                ? "w-[390px] h-full max-w-full bg-white rounded-3xl border-[6px] border-slate-800 shadow-2xl"
+                : "w-full h-full bg-white sm:rounded-xl border border-slate-700 shadow-2xl"
+            }
+          />
+        </div>
       </div>
-      <iframe
-        key={mobile ? "mobile" : "desktop"}
-        title="변경한 랜딩"
-        ref={frame}
-        className={mobile ? "mobile" : ""}
-        src="/landing-ad-v4/preview"
-      />
     </dialog>
   );
 }
 
-function FieldControl({
+function FieldCard({
   f,
   value,
   update,
   modified,
   t,
+  compact = false,
 }: {
   f: Field;
   value: string;
   update: (key: string, v: string) => void;
   modified: boolean;
   t: (key: string) => string;
+  compact?: boolean;
 }) {
   const edit = (v: string) => update(f.key, v);
   const error = issue(f, value);
-  const common = { id: "pie-ad-" + f.key, value, "aria-invalid": !!error };
+  const inputId = "pie-ad-" + f.key;
   const tags = value.match(/\{[^{}]+\}/g) || [];
+  const isLongText = f.kind === "text" && f.limit > 65;
+
+  const baseInputClass =
+    "w-full rounded-lg border px-3 py-2 text-sm text-slate-900 bg-white placeholder:text-slate-400 transition-all focus:outline-none focus:ring-2 " +
+    (error
+      ? "border-red-400 focus:border-red-500 focus:ring-red-500/15"
+      : modified
+        ? "border-amber-400 bg-amber-50/20 focus:border-amber-500 focus:ring-amber-500/15"
+        : "border-slate-200 hover:border-slate-300 focus:border-[#0F172A] focus:ring-[#0F172A]/10");
 
   return (
     <div
-      className={
-        "ad-field" +
-        (modified ? " changed" : "") +
-        (f.kind === "number" ? " numeric" : "")
-      }
+      className={`rounded-xl border transition-all flex flex-col gap-1.5 ${
+        compact ? "p-3" : "p-3.5"
+      } ${
+        error
+          ? "border-red-300 bg-red-50/40"
+          : modified
+            ? "border-amber-300 bg-amber-50/30 shadow-xs"
+            : "border-slate-200/90 bg-white hover:border-slate-300"
+      } ${isLongText && !compact ? "xl:col-span-2" : ""}`}
     >
-      <div className="ad-caption">
-        <label htmlFor={common.id}>{f.label}</label>
-        {value !== f.base && (
-          <button
-            type="button"
-            onClick={() => edit(f.base)}
-            title="기본 문구로 되돌리기"
-            aria-label={f.label + " 기본값 복원"}
-          >
-            <RotateCcw size={14} />
-            기본값
-          </button>
-        )}
+      <div className="flex items-center justify-between gap-2 min-h-[20px]">
+        <label
+          htmlFor={inputId}
+          className="text-xs font-bold text-slate-700 flex items-center gap-1.5 cursor-pointer"
+        >
+          {modified && (
+            <span
+              className="w-2 h-2 rounded-full bg-amber-500 shrink-0"
+              title="수정된 항목"
+            />
+          )}
+          <span>{f.label}</span>
+        </label>
+        <div className="flex items-center gap-1.5 shrink-0">
+          {f.kind === "text" && (
+            <span className="text-[10px] font-mono text-slate-400">
+              {value.length}/{f.limit}
+            </span>
+          )}
+          {value !== f.base && (
+            <button
+              type="button"
+              onClick={() => edit(f.base)}
+              title="기본값으로 되돌리기"
+              className="px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+            >
+              <RotateCcw size={10} />
+              <span>기본값</span>
+            </button>
+          )}
+        </div>
       </div>
+
       {f.kind === "toggle" ? (
-        <select {...common} onChange={(e) => edit(e.target.value)}>
-          <option value="on">켜기 · 화면 밖에서 등장</option>
-          <option value="off">끄기 · 원본 배너 표시</option>
-        </select>
+        <div className="relative">
+          <select
+            id={inputId}
+            value={value}
+            aria-invalid={!!error}
+            onChange={(e) => edit(e.target.value)}
+            className={baseInputClass + " pr-9 appearance-none font-semibold cursor-pointer"}
+          >
+            <option value="on">켜기 · 화면 밖에서 등장</option>
+            <option value="off">끄기 · 원본 배너 표시</option>
+          </select>
+          <ChevronDown
+            size={15}
+            className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+          />
+        </div>
       ) : f.kind === "pie" ? (
-        <select {...common} onChange={(e) => edit(e.target.value)}>
-          {menu.map((m) => (
-            <option key={m.id} value={m.id}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-      ) : f.kind === "text" && f.limit > 65 ? (
+        <div className="relative">
+          <select
+            id={inputId}
+            value={value}
+            aria-invalid={!!error}
+            onChange={(e) => edit(e.target.value)}
+            className={baseInputClass + " pr-9 appearance-none font-semibold cursor-pointer"}
+          >
+            {menu.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.name}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            size={15}
+            className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400"
+          />
+        </div>
+      ) : isLongText ? (
         <textarea
-          rows={Math.max(2, Math.min(6, Math.ceil(value.length / 33)))}
-          {...common}
+          id={inputId}
+          rows={Math.max(2, Math.min(5, Math.ceil(value.length / 44)))}
+          value={value}
+          aria-invalid={!!error}
           onChange={(e) => edit(e.target.value)}
           maxLength={f.limit}
+          className={baseInputClass + " resize-y leading-relaxed"}
         />
       ) : (
         <input
-          {...common}
+          id={inputId}
           type={
             f.kind === "month" ? "month" : f.kind === "url" ? "url" : "text"
           }
@@ -231,6 +343,8 @@ function FieldControl({
                 ? "tel"
                 : "text"
           }
+          value={value}
+          aria-invalid={!!error}
           maxLength={f.kind === "number" ? 18 : f.limit}
           onChange={(e) =>
             edit(
@@ -239,21 +353,32 @@ function FieldControl({
                 : e.target.value,
             )
           }
+          className={
+            baseInputClass +
+            (f.kind === "number" ? " font-mono font-bold text-[#0F172A]" : " font-medium")
+          }
         />
       )}
+
       {error ? (
-        <small className="fieldIssue">{error}</small>
+        <div className="flex items-center gap-1 text-[11px] font-bold text-red-600">
+          <AlertCircle size={12} className="shrink-0" />
+          <span>{error}</span>
+        </div>
       ) : f.kind === "number" && f.label.includes("(원)") ? (
-        <small>{Number(value).toLocaleString("ko-KR")}원</small>
-      ) : tags.length ? (
-        <small>
+        <div className="text-[11px] font-semibold text-slate-500">
+          표시값: <span className="text-[#0F172A] font-bold">{Number(value || 0).toLocaleString("ko-KR")}원</span>
+        </div>
+      ) : tags.length > 0 ? (
+        <div className="text-[11px] text-indigo-700 bg-indigo-50/80 border border-indigo-100 rounded-md px-2 py-1 leading-snug">
+          <span className="font-bold text-indigo-500 mr-1">미리보기:</span>
           {t(f.key)
             .replace("{입력수량}", t("qty"))
             .replace(
               "{추가금액}",
               Number(t("price")).toLocaleString("ko-KR") + "원",
             )}
-        </small>
+        </div>
       ) : null}
     </div>
   );
@@ -261,14 +386,14 @@ function FieldControl({
 
 function CopyEditorPanel({
   configKey,
-  publicPath,
   media,
   onToast,
+  onMetaChange,
 }: {
   configKey: string;
-  publicPath: string;
   media: Materials;
   onToast: (msg: string) => void;
+  onMetaChange: (text: string) => void;
 }) {
   const remoteCopy = useQuery(api.pieV4.getAdminCopy, { configKey });
   const saveCopy = useMutation(api.pieV4.saveCopy);
@@ -278,12 +403,14 @@ function CopyEditorPanel({
   const [draft, setDraft] = useState<Edits>({});
   const [area, setArea] = useState("hero");
   const [find, setFind] = useState("");
-  const [only, setOnly] = useState(false);
+  const [onlyChanged, setOnlyChanged] = useState(false);
   const [checked, setChecked] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useState<{ text: string; type: "info" | "success" | "error" } | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [conflict, setConflict] = useState(false);
+  const [tokensOpen, setTokensOpen] = useState(false);
+  const [copiedToken, setCopiedToken] = useState<string | null>(null);
 
   const syncFromRemote = (row: NonNullable<typeof remoteCopy>) => {
     let cur: Edits = {};
@@ -298,7 +425,12 @@ function CopyEditorPanel({
     } catch {
       prev = null;
     }
-    setSnapshot({ rev: row.rev, current: cur, previous: prev, modified: row.modified });
+    setSnapshot({
+      rev: row.rev,
+      current: cur,
+      previous: prev,
+      modified: row.modified,
+    });
     setIsInherited(row.isInherited);
     setDraft(cur);
     setChecked(false);
@@ -311,6 +443,17 @@ function CopyEditorPanel({
     }
   }, [remoteCopy, snapshot]);
 
+  useEffect(() => {
+    if (!snapshot) return;
+    if (isInherited) {
+      onMetaChange("기본 템플릿 상속 중");
+    } else if (snapshot.rev > 0) {
+      onMetaChange(`저장 v${snapshot.rev} · ${formatDateTime(snapshot.modified)}`);
+    } else {
+      onMetaChange("기본 문구 사용 중");
+    }
+  }, [snapshot, isInherited, onMetaChange]);
+
   const search = short(find);
   const view = useMemo(() => campaign(draft), [draft]);
   const { t, vars, raw } = view;
@@ -321,25 +464,44 @@ function CopyEditorPanel({
   const changed = fields.filter((f) => raw[f.key] !== saved[f.key]);
   const dirty = changed.length > 0;
 
+  const changedCountByGroup = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const f of changed) {
+      map[f.group] = (map[f.group] || 0) + 1;
+    }
+    return map;
+  }, [changed]);
+
+  const fieldCountByGroup = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const f of fields) {
+      map[f.group] = (map[f.group] || 0) + 1;
+    }
+    return map;
+  }, []);
+
   function update(key: string, v: string) {
     setDraft((prev) => ({ ...prev, [key]: v }));
-    setMsg("");
+    setMsg(null);
     setChecked(false);
   }
 
   function choose(key: string) {
     setArea(key);
     setFind("");
-    setOnly(false);
+    setOnlyChanged(false);
   }
 
   function restore(copy: Edits, question: string) {
     if (!confirm(question)) return;
     setDraft(copy);
     setChecked(false);
-    setOnly(true);
+    setOnlyChanged(true);
     setFind("");
-    setMsg("변경한 항목을 확인한 뒤 저장하면 반영됩니다.");
+    setMsg({
+      text: "불러온 변경 사항을 확인한 뒤 하단 '저장하고 반영'을 눌러 주세요.",
+      type: "info",
+    });
   }
 
   function check() {
@@ -350,10 +512,10 @@ function CopyEditorPanel({
         choose(f.group);
         window.setTimeout(
           () => document.getElementById("pie-ad-" + f.key)?.focus(),
-          60,
+          80,
         );
       }
-      setMsg(result.error);
+      setMsg({ text: result.error, type: "error" });
       return null;
     }
     return result.edits;
@@ -373,7 +535,7 @@ function CopyEditorPanel({
       });
       if (!res.ok) {
         if (res.conflict) setConflict(true);
-        setMsg(res.error);
+        setMsg({ text: res.error, type: "error" });
         return;
       }
       let cur: Edits = {};
@@ -388,25 +550,46 @@ function CopyEditorPanel({
       } catch {
         prev = null;
       }
-      setSnapshot({ rev: res.rev, current: cur, previous: prev, modified: res.modified });
+      setSnapshot({
+        rev: res.rev,
+        current: cur,
+        previous: prev,
+        modified: res.modified,
+      });
       setIsInherited(false);
       setDraft(cur);
       setChecked(false);
       setConflict(false);
-      setOnly(false);
-      setMsg("저장했습니다. 랜딩페이지를 새로 열면 변경 내용이 즉시 반영됩니다.");
+      setOnlyChanged(false);
+      setMsg({
+        text: "저장 완료! 실제 랜딩페이지에 즉시 반영되었습니다.",
+        type: "success",
+      });
       onToast("v4 문구·매출 수치가 저장되었습니다.");
     } catch (err: any) {
-      setMsg(err?.message || "저장 중 오류가 발생했습니다.");
+      setMsg({
+        text: err?.message || "저장 중 오류가 발생했습니다.",
+        type: "error",
+      });
     } finally {
       setSaving(false);
     }
   }
 
+  const copyToken = (tokenKey: string) => {
+    const tokenStr = `{${tokenKey}}`;
+    navigator.clipboard?.writeText(tokenStr).then(() => {
+      setCopiedToken(tokenKey);
+      onToast(`치환 변수 ${tokenStr} 가 복사되었습니다.`);
+      setTimeout(() => setCopiedToken(null), 1500);
+    });
+  };
+
   if (!snapshot) {
     return (
-      <div className="admin-panel text-center py-10 text-sm text-slate-500">
-        문구 데이터를 불러오고 있습니다...
+      <div className="flex-1 flex flex-col items-center justify-center gap-3 text-slate-500 p-12">
+        <div className="w-8 h-8 border-2 border-[#0F172A] border-t-transparent rounded-full animate-spin" />
+        <p className="text-sm font-semibold">문구 및 매출 데이터를 불러오는 중...</p>
       </div>
     );
   }
@@ -424,333 +607,557 @@ function CopyEditorPanel({
       ].join(" "),
     ).includes(search);
 
-  const candidates = (only ? changed : fields).filter(
-    (f) => (search || only || area === f.group) && match(f),
+  const candidates = (onlyChanged ? changed : fields).filter(
+    (f) => (search || onlyChanged || area === f.group) && match(f),
   );
-  const active = groupOrder.filter((g) =>
+  const activeGroups = GROUP_ORDER.filter((g) =>
     candidates.some((x) => x.group === g),
   );
-  const visible = search || only ? active[0] || area : area;
   const rows = rankRows(raw);
-  const relevant =
-    visible === "numbers" ||
-    visible.startsWith("hero") ||
-    visible === "ticket" ||
-    visible === "investment" ||
-    visible === "calc";
+
+  // Organize TOP 10 rows neatly for better visual editing
+  const renderGroupFields = (g: string) => {
+    const groupFields = candidates.filter((f) => f.group === g);
+    if (g === "rows" && !search && !onlyChanged) {
+      return (
+        <div className="space-y-3">
+          {Array.from({ length: 10 }, (_, idx) => {
+            const storeField = groupFields.find((f) => f.key === `row${idx}store`);
+            const grossField = groupFields.find((f) => f.key === `row${idx}gross`);
+            const monthField = groupFields.find((f) => f.key === `row${idx}month`);
+            if (!storeField && !grossField && !monthField) return null;
+            return (
+              <div
+                key={idx}
+                className="rounded-xl border border-slate-200 bg-white p-3 grid grid-cols-1 md:grid-cols-[44px_1.2fr_1fr_1fr] gap-2.5 items-center"
+              >
+                <div className="w-9 h-9 rounded-lg bg-[#0F172A] text-[#FED422] font-black text-xs flex items-center justify-center shrink-0">
+                  {String(idx + 1).padStart(2, "0")}
+                </div>
+                {storeField && (
+                  <FieldCard
+                    f={storeField}
+                    value={raw[storeField.key]}
+                    update={update}
+                    modified={raw[storeField.key] !== saved[storeField.key]}
+                    t={t}
+                    compact
+                  />
+                )}
+                {grossField && (
+                  <FieldCard
+                    f={grossField}
+                    value={raw[grossField.key]}
+                    update={update}
+                    modified={raw[grossField.key] !== saved[grossField.key]}
+                    t={t}
+                    compact
+                  />
+                )}
+                {monthField && (
+                  <FieldCard
+                    f={monthField}
+                    value={raw[monthField.key]}
+                    update={update}
+                    modified={raw[monthField.key] !== saved[monthField.key]}
+                    t={t}
+                    compact
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      );
+    }
+
+    return (
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+        {groupFields.map((f) => (
+          <FieldCard
+            key={f.key}
+            f={f}
+            value={raw[f.key]}
+            update={update}
+            modified={raw[f.key] !== saved[f.key]}
+            t={t}
+          />
+        ))}
+      </div>
+    );
+  };
 
   return (
-    <div className="editing">
-      <div className="adTop">
-        <div className="adHead">
-          <div>
-            <h2 className="text-xl font-black">광고 문구와 매출</h2>
-            <p>
-              {isInherited
-                ? "기본 v4 템플릿 값을 상속 중입니다. 저장하면 이 페이지 전용 설정이 생성됩니다."
-                : snapshot.rev
-                  ? "마지막 저장 " + formatDateTime(snapshot.modified) + ` (v${snapshot.rev})`
-                  : "기본 문구 사용 중"}
-            </p>
+    <div className="flex flex-col flex-1 min-h-0">
+      {/* Live Calculated KPI Ribbon */}
+      <div className="px-4 sm:px-5 py-2.5 bg-gradient-to-r from-[#0F172A] via-[#1E293B] to-[#0F172A] border-b border-slate-700/80 flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-semibold text-slate-300">월 매출 예시</span>
+            <strong className="text-sm sm:text-base font-black text-[#FED422]">
+              {vars.월매출}
+            </strong>
           </div>
-          <a href={publicPath} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1">
-            <span>현재 랜딩 보기</span>
-            <ExternalLink size={14} />
-          </a>
+          <div className="h-4 w-px bg-slate-600/70 hidden sm:block" />
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-semibold text-slate-300">커피 + 파이</span>
+            <strong className="text-sm sm:text-base font-black text-white">
+              {vars.주문액}
+            </strong>
+          </div>
+          <div className="h-4 w-px bg-slate-600/70 hidden sm:block" />
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-semibold text-slate-300">할부 총액</span>
+            <strong className="text-sm sm:text-base font-black text-emerald-300">
+              {vars.할부총액}
+            </strong>
+          </div>
         </div>
 
-        <div className="adSearch">
-          <Search size={19} />
-          <input
-            aria-label="문구 검색"
-            placeholder="화면에 나온 문구나 금액 검색"
-            value={find}
-            onChange={(e) => setFind(e.target.value)}
-          />
-          {find && (
-            <button
-              type="button"
-              aria-label="검색 지우기"
-              onClick={() => setFind("")}
-            >
-              <X size={18} />
-            </button>
-          )}
-        </div>
-
-        <div className="adNav">
-          <select
-            aria-label="편집할 영역"
-            value={search || only ? "" : area}
-            onChange={(e) => choose(e.target.value)}
-          >
-            {(search || only) && (
-              <option value="" disabled>
-                전체 영역에서 찾기
-              </option>
-            )}
-            {groupOrder.map((g) => (
-              <option key={g} value={g}>
-                {groups[g][0]}
-                {changed.some((f) => f.group === g) ? " · 수정" : ""}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            onClick={() => setOnly(!only)}
-            aria-pressed={only}
-          >
-            변경 {changed.length}개
-          </button>
-        </div>
-
-        <div className="adShortcuts">
-          {["hero", "numbers", "rows", "investment", "contacts"].map((k, i) => (
-            <button
-              type="button"
-              key={k}
-              aria-pressed={area === k && !only && !search}
-              onClick={() => choose(k)}
-            >
-              {["첫 화면", "매출 기준", "TOP 10", "도입비", "상담 버튼"][i]}
-            </button>
-          ))}
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            const edits = check();
+            if (edits) setPreviewOpen(true);
+          }}
+          className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+        >
+          <Eye size={14} className="text-[#FED422]" />
+          <span>실시간 미리보기</span>
+        </button>
       </div>
 
-      {relevant && (
-        <div className="adTotals">
-          <div>
-            월 매출 예시<strong>{vars.월매출}</strong>
-          </div>
-          <div>
-            커피 + 파이<strong>{vars.주문액}</strong>
-          </div>
-          <div>
-            할부 총액<strong>{vars.할부총액}</strong>
-          </div>
-        </div>
-      )}
-
-      <div className="adWork">
-        {!candidates.length && (
-          <p className="noFind">
-            {only && !dirty
-              ? "저장 전 변경한 항목이 없습니다."
-              : "일치하는 항목이 없습니다."}{" "}
-            <button type="button" onClick={() => choose(area)}>
-              전체 영역 보기
-            </button>
-          </p>
-        )}
-
-        {active.map((g) => (
-          <section key={g} className="editorSet">
-            <div className="groupLine">
-              <h3>{groups[g][0]}</h3>
-              <button
-                type="button"
-                onClick={() => {
-                  if (
-                    confirm(
-                      "이 영역의 입력값을 기본 상태로 되돌릴까요? 저장 전까지는 랜딩에 반영되지 않습니다.",
-                    )
-                  ) {
-                    setDraft({
-                      ...draft,
-                      ...Object.fromEntries(
-                        fields
-                          .filter((f) => f.group === g)
-                          .map((f) => [f.key, f.base]),
-                      ),
-                    });
-                    setChecked(false);
-                    setMsg("");
-                  }
-                }}
-              >
-                영역 초기화
-              </button>
-            </div>
-            {g === "hero" && (
-              <p>
-                두 제품은 배경을 없앤 기본 제품 사진에서 고릅니다. 직접 올린 첫
-                배너가 있으면 사진 양옆에서 등장합니다.
-              </p>
-            )}
-            {[
-              "hero",
-              "hero2",
-              "hero3",
-              "investment",
-              "calc",
-              "ticket",
-              "rank",
-            ].includes(g) && (
-              <p>
+      {/* Main 2-Column Split Area */}
+      <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
+        {/* Left Navigation Sidebar */}
+        <aside className="w-full md:w-64 lg:w-72 bg-slate-50 border-b md:border-b-0 md:border-r border-slate-200 flex flex-col shrink-0 max-h-56 md:max-h-none">
+          <div className="p-3 border-b border-slate-200 space-y-2.5 shrink-0">
+            <div className="relative">
+              <Search
+                size={14}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+              <input
+                type="text"
+                aria-label="문구 검색"
+                placeholder="문구·금액·항목 검색..."
+                value={find}
+                onChange={(e) => setFind(e.target.value)}
+                className="w-full pl-8 pr-8 py-2 rounded-lg border border-slate-200 bg-white text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#0F172A] focus:ring-2 focus:ring-[#0F172A]/10"
+              />
+              {find && (
                 <button
                   type="button"
-                  className="jumpField"
-                  onClick={() => choose("numbers")}
+                  aria-label="검색 지우기"
+                  onClick={() => setFind("")}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
                 >
-                  매출 기준과 도입 비용
+                  <X size={14} />
                 </button>
-                에서 판매량, 가격, 누적 매장 수와 할부 조건을 한 번에 바꿀 수
-                있습니다.
-              </p>
-            )}
-            {g === "numbers" && (
-              <p>
-                금액은 원 단위로 입력하세요. 월 매출은 판매가 × 하루 판매량 × 월
-                영업일입니다. 비용 차감 전 판매 예시이며 계산기와 FAQ에도
-                반영됩니다.
-              </p>
-            )}
-            {g === "rows" && (
-              <>
-                <p>
-                  매출액이 큰 순서로 막대와 순위가 바뀝니다. 매장 전체 일평균
-                  매출과 집계월을 입력하고{" "}
-                  <button
-                    type="button"
-                    className="jumpField"
-                    onClick={() => choose("rank")}
+              )}
+            </div>
+
+            <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-200/70">
+              <button
+                type="button"
+                onClick={() => setOnlyChanged(false)}
+                className={`py-1.5 rounded-md text-[11px] font-bold transition-all cursor-pointer ${
+                  !onlyChanged
+                    ? "bg-white text-[#0F172A] shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                전체 영역 ({GROUP_ORDER.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setOnlyChanged(true)}
+                className={`py-1.5 rounded-md text-[11px] font-bold transition-all inline-flex items-center justify-center gap-1 cursor-pointer ${
+                  onlyChanged
+                    ? "bg-amber-400 text-[#0F172A] shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <span>변경됨</span>
+                <span
+                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
+                    dirty
+                      ? onlyChanged
+                        ? "bg-[#0F172A] text-[#FED422]"
+                        : "bg-amber-500 text-white"
+                      : "bg-slate-300/70 text-slate-600"
+                  }`}
+                >
+                  {changed.length}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Section List */}
+          <nav className="flex-1 overflow-y-auto p-2 space-y-0.5">
+            {GROUP_ORDER.map((g) => {
+              const isSelected = !search && !onlyChanged && area === g;
+              const modCount = changedCountByGroup[g] || 0;
+              const totalCount = fieldCountByGroup[g] || 0;
+              const isKey = SHORTCUT_GROUPS.has(g);
+              return (
+                <button
+                  type="button"
+                  key={g}
+                  onClick={() => choose(g)}
+                  className={`w-full px-3 py-2 rounded-lg text-left text-xs flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                    isSelected
+                      ? "bg-[#0F172A] text-white font-bold shadow-xs"
+                      : "text-slate-700 hover:bg-slate-200/60 font-medium"
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    {modCount > 0 ? (
+                      <span
+                        className={`w-2 h-2 rounded-full shrink-0 ${
+                          isSelected ? "bg-[#FED422]" : "bg-amber-500"
+                        }`}
+                      />
+                    ) : isKey ? (
+                      <Sparkles
+                        size={11}
+                        className={`shrink-0 ${
+                          isSelected ? "text-[#FED422]" : "text-indigo-500"
+                        }`}
+                      />
+                    ) : (
+                      <span className="w-2 h-2 shrink-0" />
+                    )}
+                    <span className="truncate">{groups[g][0]}</span>
+                  </span>
+                  <span
+                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded shrink-0 ${
+                      modCount > 0
+                        ? isSelected
+                          ? "bg-[#FED422] text-[#0F172A] font-black"
+                          : "bg-amber-100 text-amber-800 font-bold"
+                        : isSelected
+                          ? "bg-white/15 text-slate-200"
+                          : "text-slate-400"
+                    }`}
                   >
-                    출처 설명
-                  </button>
-                  을 확인하세요.
+                    {modCount > 0 ? `수정 ${modCount}` : totalCount}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Auto Variables Drawer */}
+          <div className="border-t border-slate-200 bg-white shrink-0 hidden md:block">
+            <button
+              type="button"
+              onClick={() => setTokensOpen(!tokensOpen)}
+              className="w-full px-3.5 py-2.5 flex items-center justify-between text-[11px] font-bold text-slate-700 hover:bg-slate-50 cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-1.5">
+                <Calculator size={13} className="text-indigo-500" />
+                <span>자동 치환 변수</span>
+              </span>
+              <ChevronRight
+                size={14}
+                className={`text-slate-400 transition-transform ${tokensOpen ? "rotate-90" : ""}`}
+              />
+            </button>
+            {tokensOpen && (
+              <div className="px-3 pb-3 max-h-44 overflow-y-auto space-y-1.5">
+                <p className="text-[10px] text-slate-400 leading-snug">
+                  클릭하면 복사됩니다. 문구에 넣으면 매출 기준과 자동 연동됩니다.
                 </p>
-                <div className="miniRanks">
-                  {rows.slice(0, 3).map(([name, v], i) => (
-                    <div key={i}>
-                      <span>
-                        {i + 1}위 {name}
-                      </span>
-                      <b>{v.toLocaleString("ko-KR")}원</b>
-                    </div>
+                <div className="flex flex-wrap gap-1">
+                  {Object.entries(vars).map(([k, v]) => (
+                    <button
+                      type="button"
+                      key={k}
+                      onClick={() => copyToken(k)}
+                      title={`현재값: ${v} (클릭해 복사)`}
+                      className="px-1.5 py-1 rounded bg-slate-100 hover:bg-indigo-100 hover:text-indigo-800 border border-slate-200 text-[10px] font-mono text-slate-700 inline-flex items-center gap-1 transition-colors cursor-pointer"
+                    >
+                      {copiedToken === k ? (
+                        <Check size={10} className="text-emerald-600" />
+                      ) : (
+                        <Copy size={9} className="text-slate-400" />
+                      )}
+                      <span>{`{${k}}`}</span>
+                    </button>
                   ))}
                 </div>
-              </>
+              </div>
             )}
-            <fieldset disabled={saving} className={"adFields set-" + g}>
-              {candidates
-                .filter((f) => f.group === g)
-                .map((f) => (
-                  <FieldControl
-                    key={f.key}
-                    f={f}
-                    value={raw[f.key]}
-                    update={update}
-                    modified={raw[f.key] !== saved[f.key]}
-                    t={t}
-                  />
-                ))}
-            </fieldset>
-          </section>
-        ))}
-
-        <details className="adTokens">
-          <summary>자동으로 바뀌는 숫자 넣기</summary>
-          <p>
-            아래의 중괄호 표기를 문구에 넣으면 매출 기준과 함께 바뀝니다. 직접
-            적은 고정 문구와 숫자는 그대로 표시됩니다.
-          </p>
-          <div>
-            {Object.entries(vars).map(([k, v]) => (
-              <span key={k}>
-                <code>{"{" + k + "}"}</code> {v}
-              </span>
-            ))}
           </div>
-        </details>
+        </aside>
 
-        <div className="adUndo">
-          <button
-            type="button"
-            disabled={!dirty || saving}
-            onClick={() => {
-              if (confirm("저장하지 않은 변경을 취소할까요?")) {
-                setDraft(snapshot.current);
-                setChecked(false);
-                setConflict(false);
-                setOnly(false);
-                setMsg("");
-              }
-            }}
-          >
-            수정 취소
-          </button>
-          <button
-            type="button"
-            disabled={snapshot.previous === null || saving}
-            onClick={() =>
-              restore(
-                snapshot.previous || {},
-                "직전 저장본을 편집할 내용으로 불러올까요?",
-              )
-            }
-          >
-            직전 저장본 불러오기
-          </button>
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() =>
-              restore({}, "모든 문구와 숫자를 최초 기본값으로 되돌릴까요?")
-            }
-          >
-            전체 기본값 복원
-          </button>
+        {/* Right Form Workspace */}
+        <div className="flex-1 overflow-y-auto bg-slate-100/70 p-4 sm:p-5 space-y-5">
+          {isInherited && (
+            <div className="rounded-xl bg-indigo-50 border border-indigo-200 px-4 py-2.5 text-xs text-indigo-800 flex items-center gap-2">
+              <Layers size={15} className="shrink-0 text-indigo-600" />
+              <span>
+                현재 <strong>기본 v4 템플릿</strong>의 값을 상속 중입니다. 저장하면 이 페이지 전용 설정이 새로 생성됩니다.
+              </span>
+            </div>
+          )}
+
+          {!candidates.length ? (
+            <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3">
+              <div className="w-11 h-11 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                <Search size={18} />
+              </div>
+              <p className="text-sm font-bold text-slate-700">
+                {onlyChanged && !dirty
+                  ? "저장 전 변경한 항목이 없습니다."
+                  : "조건과 일치하는 항목이 없습니다."}
+              </p>
+              <button
+                type="button"
+                onClick={() => choose(area)}
+                className="px-4 py-2 rounded-lg bg-[#0F172A] text-white text-xs font-bold hover:bg-slate-800 cursor-pointer"
+              >
+                전체 영역으로 돌아가기
+              </button>
+            </div>
+          ) : (
+            activeGroups.map((g) => (
+              <section
+                key={g}
+                className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden"
+              >
+                <div className="px-4 sm:px-5 py-3.5 border-b border-slate-100 bg-white flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-sm sm:text-base font-black text-[#0F172A] flex items-center gap-2">
+                      <span>{groups[g][0]}</span>
+                      {(changedCountByGroup[g] || 0) > 0 && (
+                        <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-black">
+                          수정 {changedCountByGroup[g]}건
+                        </span>
+                      )}
+                    </h3>
+                    {g === "hero" && (
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        두 제품은 배경 없는 기본 제품 컷에서 선택됩니다. 외부 배너 등록 시 사진 양옆에서 등장합니다.
+                      </p>
+                    )}
+                    {g === "numbers" && (
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        금액은 원 단위 정수로 입력하세요. 월 매출 예시, 계산기, FAQ에 자동 반영됩니다.
+                      </p>
+                    )}
+                    {g === "rows" && (
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        일평균 매출이 큰 순서로 순위·막대가 자동 정렬됩니다.
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    {[
+                      "hero",
+                      "hero2",
+                      "hero3",
+                      "investment",
+                      "calc",
+                      "ticket",
+                      "rank",
+                    ].includes(g) && (
+                      <button
+                        type="button"
+                        onClick={() => choose("numbers")}
+                        className="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold transition-colors cursor-pointer"
+                      >
+                        매출 기준 일괄 수정 →
+                      </button>
+                    )}
+                    {g === "rows" && (
+                      <button
+                        type="button"
+                        onClick={() => choose("rank")}
+                        className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold transition-colors cursor-pointer"
+                      >
+                        출처 설명 보기
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (
+                          confirm(
+                            `'${groups[g][0]}' 영역을 기본값으로 되돌릴까요? 저장 전까지는 반영되지 않습니다.`,
+                          )
+                        ) {
+                          setDraft({
+                            ...draft,
+                            ...Object.fromEntries(
+                              fields
+                                .filter((f) => f.group === g)
+                                .map((f) => [f.key, f.base]),
+                            ),
+                          });
+                          setChecked(false);
+                          setMsg(null);
+                        }
+                      }}
+                      className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-slate-600 text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                    >
+                      <RotateCcw size={12} />
+                      <span>영역 초기화</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="p-4 sm:p-5 bg-slate-50/40 space-y-4">
+                  {g === "rows" && (
+                    <div className="rounded-xl bg-[#0F172A] text-white p-3.5 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      {rows.slice(0, 3).map(([name, val], i) => (
+                        <div
+                          key={i}
+                          className="rounded-lg bg-white/10 px-3 py-2 flex items-center justify-between gap-2"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-[11px] font-black text-[#FED422]">
+                              {i + 1}위
+                            </span>
+                            <span className="text-xs font-bold truncate">
+                              {name}
+                            </span>
+                          </div>
+                          <b className="text-xs font-mono text-white shrink-0">
+                            {val.toLocaleString("ko-KR")}원
+                          </b>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <fieldset disabled={saving} className="min-w-0 border-0 p-0 m-0">
+                    {renderGroupFields(g)}
+                  </fieldset>
+                </div>
+              </section>
+            ))
+          )}
         </div>
       </div>
 
-      <div className="adPublish">
+      {/* Compact Sticky Footer Action Bar */}
+      <div className="border-t border-slate-200 bg-white px-4 sm:px-5 py-3 shrink-0 space-y-2.5">
         {msg && (
-          <div role="status">
-            {msg}{" "}
+          <div
+            role="status"
+            className={`px-3.5 py-2 rounded-lg text-xs font-bold flex flex-wrap items-center justify-between gap-2 ${
+              msg.type === "error"
+                ? "bg-red-50 text-red-700 border border-red-200"
+                : msg.type === "success"
+                  ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                  : "bg-indigo-50 text-indigo-700 border border-indigo-200"
+            }`}
+          >
+            <span className="inline-flex items-center gap-1.5">
+              {msg.type === "error" ? (
+                <AlertCircle size={14} />
+              ) : (
+                <CircleCheck size={14} />
+              )}
+              <span>{msg.text}</span>
+            </span>
             {conflict && remoteCopy && (
               <button
                 type="button"
                 onClick={() => {
                   syncFromRemote(remoteCopy);
-                  setMsg("최신 저장본을 불러왔습니다.");
+                  setMsg({ text: "최신 저장본을 불러왔습니다.", type: "info" });
                 }}
+                className="underline font-black cursor-pointer"
               >
                 최신본 불러오기
               </button>
             )}
           </div>
         )}
-        <label className="tick">
-          <input
-            type="checkbox"
-            checked={checked}
-            onChange={(e) => setChecked(e.target.checked)}
-          />
-          수정한 문구와 수치의 근거·공개 동의를 확인했습니다.
-        </label>
-        <div>
-          <button
-            type="button"
-            className="testCopy"
-            onClick={() => {
-              const edits = check();
-              if (edits) setPreviewOpen(true);
-            }}
-          >
-            <Eye size={18} />
-            미리보기
-          </button>
-          <button
-            type="button"
-            className="publishCopy"
-            disabled={!checked || saving}
-            onClick={handleSave}
-          >
-            <Check size={18} />
-            {saving ? "저장 중…" : "저장하고 반영"}
-          </button>
+
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              disabled={!dirty || saving}
+              onClick={() => {
+                if (confirm("저장하지 않은 변경을 취소할까요?")) {
+                  setDraft(snapshot.current);
+                  setChecked(false);
+                  setConflict(false);
+                  setOnlyChanged(false);
+                  setMsg(null);
+                }
+              }}
+              className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-bold inline-flex items-center gap-1 disabled:opacity-40 cursor-pointer disabled:cursor-default"
+            >
+              <Undo2 size={13} />
+              <span>수정 취소</span>
+            </button>
+            <button
+              type="button"
+              disabled={snapshot.previous === null || saving}
+              onClick={() =>
+                restore(
+                  snapshot.previous || {},
+                  "직전 저장본을 편집 화면으로 불러올까요?",
+                )
+              }
+              className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-bold disabled:opacity-40 cursor-pointer disabled:cursor-default"
+            >
+              직전 저장본
+            </button>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() =>
+                restore({}, "모든 문구와 숫자를 최초 기본값으로 되돌릴까요?")
+              }
+              className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-slate-500 text-xs font-bold disabled:opacity-40 cursor-pointer"
+            >
+              전체 기본값
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={checked}
+                onChange={(e) => setChecked(e.target.checked)}
+                className="w-4 h-4 rounded accent-[#0F172A] cursor-pointer"
+              />
+              <span>문구·수치 근거 및 공개 동의를 확인했습니다</span>
+            </label>
+
+            <div className="flex items-center gap-2 ml-auto sm:ml-0">
+              <button
+                type="button"
+                onClick={() => {
+                  const edits = check();
+                  if (edits) setPreviewOpen(true);
+                }}
+                className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-[#0F172A] text-xs font-black inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <Eye size={14} />
+                <span>미리보기</span>
+              </button>
+              <button
+                type="button"
+                disabled={!checked || saving}
+                onClick={handleSave}
+                className="px-5 py-2 rounded-xl bg-[#FED422] hover:brightness-95 text-[#0F172A] text-xs font-black inline-flex items-center gap-1.5 shadow-sm transition-all disabled:opacity-45 cursor-pointer disabled:cursor-default"
+              >
+                <Check size={15} />
+                <span>{saving ? "저장 중..." : "저장하고 반영"}</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -763,110 +1170,6 @@ function CopyEditorPanel({
         />
       )}
     </div>
-  );
-}
-
-function MediaPicker({
-  slot,
-  item,
-  busy,
-}: {
-  slot: Slot;
-  item?: Content;
-  busy: boolean;
-}) {
-  const images = "image/jpeg,image/png,image/webp";
-  const accept = photoOnly(slot) ? images : images + ",video/mp4,video/webm";
-  const [choice, setChoice] = useState<File | null>(null);
-  const [url, setUrl] = useState("");
-
-  useEffect(() => {
-    if (!choice) {
-      setUrl("");
-      return;
-    }
-    const src = URL.createObjectURL(choice);
-    setUrl(src);
-    return () => URL.revokeObjectURL(src);
-  }, [choice]);
-
-  const src = url || item?.file || fallbackPhoto(slot);
-  const movie = url
-    ? choice?.type.startsWith("video/")
-    : isMovie(src, item?.mimeType);
-
-  return (
-    <>
-      <div className="fileTitle">
-        <b>{labels[slot]}</b>
-        <span>
-          {url
-            ? "저장 전 미리보기"
-            : item?.file
-              ? "등록된 파일"
-              : src
-                ? "기본 이미지"
-                : "미등록"}
-        </span>
-      </div>
-      {src ? (
-        <div className="assetPreview">
-          {movie ? (
-            <video key={src} controls src={src} playsInline />
-          ) : (
-            <img src={src} alt={labels[slot] + " 미리보기"} />
-          )}
-        </div>
-      ) : (
-        <div className="emptyPhoto">
-          사진이나 영상을 등록한 매장만 표시됩니다.
-        </div>
-      )}
-      <label className="uploadField">
-        교체할 {photoOnly(slot) ? "사진" : "사진·영상"} 선택
-        <input
-          name="file"
-          type="file"
-          disabled={busy}
-          required={!item?.file}
-          accept={accept}
-          onChange={(e) => {
-            const input = e.currentTarget;
-            const f = input.files?.[0];
-            if (
-              f &&
-              (!accept.split(",").includes(f.type) ||
-                f.size > 25 * 1024 * 1024 ||
-                f.size === 0)
-            ) {
-              input.value = "";
-              input.setCustomValidity(
-                "파일 형식과 25MB 용량 제한을 확인해 주세요.",
-              );
-              input.reportValidity();
-              setChoice(null);
-              return;
-            }
-            input.setCustomValidity("");
-            setChoice(f || null);
-          }}
-        />
-      </label>
-      <p>
-        {choice && <b>{(choice.size / 1048576).toFixed(2)} MB · </b>}
-        {slot.startsWith("hero")
-          ? "가로 16:9를 권장합니다. 업로드한 첫 화면은 중앙에 문구가 표시됩니다. 파이 모션은 문구·매출 관리에서 조정하세요."
-          : slot.startsWith("store")
-            ? "등록하면 매출 순위 아래에 표시됩니다. 사진이나 점주 인터뷰 영상을 올려 주세요."
-            : slot.startsWith("meal")
-              ? "세로 1:2를 권장합니다. 모바일은 가운데 부분을 보여 줍니다."
-              : photoOnly(slot)
-                ? "가로 16:9의 배경 사진을 권장합니다."
-                : "가로 4:3을 권장합니다."}{" "}
-        {photoOnly(slot) ? "JPG, PNG, WebP" : "JPG, PNG, WebP, MP4, WebM"} ·
-        최대 25MB
-      </p>
-    </>
   );
 }
 
@@ -883,21 +1186,84 @@ function MediaEditorPanel({
   const saveMedia = useMutation(api.pieV4.saveMedia);
   const resetMedia = useMutation(api.pieV4.resetMedia);
 
+  const [groupFilter, setGroupFilter] = useState<number>(-1); // -1 = all
   const [slot, setSlot] = useState<Slot>("hero");
+  const [choice, setChoice] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState("");
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<{ text: string; type: "info" | "success" | "error" } | null>(null);
   const [version, setVersion] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setChoice(null);
+    setNotice(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }, [slot]);
+
+  useEffect(() => {
+    if (!choice) {
+      setPreviewUrl("");
+      return;
+    }
+    const src = URL.createObjectURL(choice);
+    setPreviewUrl(src);
+    return () => URL.revokeObjectURL(src);
+  }, [choice]);
 
   const currentItem = items[slot];
   const isStore = slot.startsWith("store");
+  const acceptImages = "image/jpeg,image/png,image/webp";
+  const accept = photoOnly(slot)
+    ? acceptImages
+    : `${acceptImages},video/mp4,video/webm`;
+
+  const displaySrc = previewUrl || currentItem?.file || fallbackPhoto(slot);
+  const displayIsMovie = previewUrl
+    ? !!choice?.type.startsWith("video/")
+    : isMovie(displaySrc, currentItem?.mimeType);
+
+  const visibleSlots = useMemo(
+    () =>
+      groupFilter === -1 ? slots : slots.filter((s) => groupFor(s) === groupFilter),
+    [groupFilter],
+  );
+
+  const uploadedCount = slots.filter((s) => items[s]?.file).length;
+
+  function validateAndPick(f: File | null | undefined) {
+    if (!f) {
+      setChoice(null);
+      return;
+    }
+    if (
+      !accept.split(",").includes(f.type) ||
+      f.size > 25 * 1024 * 1024 ||
+      f.size === 0
+    ) {
+      setNotice({
+        text: `파일 형식(${photoOnly(slot) ? "JPG/PNG/WebP" : "JPG/PNG/WebP/MP4/WebM"}) 및 25MB 용량 제한을 확인해 주세요.`,
+        type: "error",
+      });
+      setChoice(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+    setChoice(f);
+    setNotice(null);
+  }
 
   async function handleSave(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy) return;
-    const formData = new FormData(e.currentTarget);
-    const file = formData.get("file") as File | null;
+    if (!choice && !currentItem?.file) {
+      setNotice({ text: "교체할 사진 또는 영상을 먼저 선택해 주세요.", type: "error" });
+      return;
+    }
 
+    const formData = new FormData(e.currentTarget);
     const detailsObj: Record<string, string | number> = {};
+
     if (isStore) {
       const storeName = String(formData.get("store") || "").trim();
       const address = String(formData.get("address") || "").trim();
@@ -908,7 +1274,7 @@ function MediaEditorPanel({
       const afterRaw = String(formData.get("after") || "").trim();
 
       if (!storeName || !address) {
-        setNotice("매장명과 매장 주소를 입력해 주세요.");
+        setNotice({ text: "매장명과 매장 주소를 입력해 주세요.", type: "error" });
         return;
       }
       detailsObj.store = storeName;
@@ -918,7 +1284,10 @@ function MediaEditorPanel({
       const hasAnyPos = !!(period1 || period2 || beforeRaw || afterRaw);
       if (hasAnyPos) {
         if (!period1 || !period2 || beforeRaw === "" || afterRaw === "") {
-          setNotice("POS 비교를 넣을 때는 두 기간과 두 매출액을 모두 입력해 주세요.");
+          setNotice({
+            text: "POS 비교를 넣을 때는 두 기간과 두 매출액을 모두 입력해 주세요.",
+            type: "error",
+          });
           return;
         }
         detailsObj.period1 = period1;
@@ -929,24 +1298,24 @@ function MediaEditorPanel({
     }
 
     setBusy(true);
-    setNotice("업로드 및 저장 중입니다...");
+    setNotice({ text: "파일을 업로드하고 저장하는 중입니다...", type: "info" });
     try {
       let storageId: Id<"_storage"> | undefined;
       let mimeType: string | undefined;
 
-      if (file && file.size > 0) {
+      if (choice) {
         const uploadUrl = await generateUploadUrl({});
         const uploadRes = await fetch(uploadUrl, {
           method: "POST",
-          headers: { "Content-Type": file.type || "application/octet-stream" },
-          body: file,
+          headers: { "Content-Type": choice.type || "application/octet-stream" },
+          body: choice,
         });
         if (!uploadRes.ok) {
           throw new Error("파일 업로드에 실패했습니다. 용량과 네트워크 상태를 확인해 주세요.");
         }
         const json = (await uploadRes.json()) as { storageId: Id<"_storage"> };
         storageId = json.storageId;
-        mimeType = file.type;
+        mimeType = choice.type;
       }
 
       await saveMedia({
@@ -957,11 +1326,19 @@ function MediaEditorPanel({
         mimeType,
       });
 
+      setChoice(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
       setVersion((v) => v + 1);
-      setNotice("저장했습니다. 랜딩페이지를 새로 열면 반영됩니다.");
+      setNotice({
+        text: "저장 완료! 실제 랜딩페이지에 즉시 반영됩니다.",
+        type: "success",
+      });
       onToast(`${labels[slot]} 소재가 저장되었습니다.`);
     } catch (err: any) {
-      setNotice(err?.message || "소재 저장 중 오류가 발생했습니다.");
+      setNotice({
+        text: err?.message || "소재 저장 중 오류가 발생했습니다.",
+        type: "error",
+      });
     } finally {
       setBusy(false);
     }
@@ -969,166 +1346,396 @@ function MediaEditorPanel({
 
   async function handleReset() {
     if (
-      !confirm(
-        "등록한 파일과 해당 영역의 내용을 삭제하고 초기 상태로 되돌릴까요?",
-      )
+      !confirm("등록한 파일과 해당 영역의 내용을 삭제하고 기본 상태로 되돌릴까요?")
     ) {
       return;
     }
     setBusy(true);
-    setNotice("복원 중입니다...");
+    setNotice({ text: "기본 상태로 복원 중입니다...", type: "info" });
     try {
       await resetMedia({ configKey, slot });
+      setChoice(null);
+      if (fileInputRef.current) fileInputRef.current.value = "";
       setVersion((v) => v + 1);
-      setNotice("기본 상태로 복원했습니다.");
+      setNotice({ text: "기본 상태로 복원했습니다.", type: "success" });
       onToast(`${labels[slot]}이(가) 기본 상태로 복원되었습니다.`);
     } catch (err: any) {
-      setNotice(err?.message || "복원 중 오류가 발생했습니다.");
+      setNotice({
+        text: err?.message || "복원 중 오류가 발생했습니다.",
+        type: "error",
+      });
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div className="admin-panel">
-      <h2>사진·영상과 매장 사례</h2>
-      <p>
-        총 {slots.length}곳 중 {slots.filter((x) => items[x]?.file).length}곳에
-        새 자료를 등록했습니다. 영역을 선택해 이미지를 확인하고 교체하세요.
-      </p>
-      {notice && <p role="status">{notice}</p>}
-      <div className="subnav">
-        {groupNames.map((name, i) => (
-          <button
-            type="button"
-            key={i}
-            disabled={busy}
-            aria-pressed={i === groupFor(slot)}
-            onClick={() => {
-              const first = slots.find((s) => groupFor(s) === i);
-              if (first) setSlot(first);
-              setNotice("");
-            }}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      <label>
-        수정할 영역
-        <select
-          value={slot}
-          disabled={busy}
-          onChange={(e) => {
-            setSlot(e.target.value as Slot);
-            setNotice("");
-          }}
-        >
-          {slots
-            .filter((x) => groupFor(x) === groupFor(slot))
-            .map((x) => (
-              <option value={x} key={x}>
-                {labels[x]} {items[x]?.file ? "· 등록됨" : ""}
-              </option>
+    <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
+      {/* Left Thumbnail Grid */}
+      <aside className="w-full md:w-80 lg:w-96 bg-slate-50 border-b md:border-b-0 md:border-r border-slate-200 flex flex-col shrink-0 max-h-64 md:max-h-none">
+        <div className="p-3 border-b border-slate-200 space-y-2.5 shrink-0">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-black text-[#0F172A]">
+              미디어 슬롯 ({slots.length}곳)
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-black">
+              교체됨 {uploadedCount}곳
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-1">
+            <button
+              type="button"
+              onClick={() => setGroupFilter(-1)}
+              className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                groupFilter === -1
+                  ? "bg-[#0F172A] text-[#FED422]"
+                  : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              전체
+            </button>
+            {groupNames.map((name, i) => (
+              <button
+                type="button"
+                key={name}
+                onClick={() => setGroupFilter(i)}
+                className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
+                  groupFilter === i
+                    ? "bg-[#0F172A] text-[#FED422]"
+                    : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
+                }`}
+              >
+                {name}
+              </button>
             ))}
-        </select>
-      </label>
+          </div>
+        </div>
 
-      <form key={slot + "-" + version} onSubmit={handleSave}>
-        <MediaPicker item={currentItem} slot={slot} busy={busy} />
-        {isStore && (
-          <>
-            <div className="pair">
-              <label>
-                매장명
-                <input
-                  name="store"
-                  required
-                  maxLength={100}
-                  defaultValue={currentItem?.store}
-                />
-              </label>
-              <label>
-                매장 주소 또는 지역
-                <input
-                  required
-                  name="address"
-                  maxLength={100}
-                  defaultValue={currentItem?.address}
-                />
-              </label>
+        <div className="flex-1 overflow-y-auto p-2.5 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-2 gap-2 content-start">
+          {visibleSlots.map((s) => {
+            const item = items[s];
+            const thumb = item?.file || fallbackPhoto(s);
+            const movie = isMovie(thumb, item?.mimeType);
+            const selected = slot === s;
+            return (
+              <button
+                type="button"
+                key={s}
+                onClick={() => setSlot(s)}
+                className={`group rounded-xl overflow-hidden border text-left transition-all cursor-pointer bg-white ${
+                  selected
+                    ? "border-[#0F172A] ring-2 ring-[#0F172A] shadow-sm"
+                    : "border-slate-200 hover:border-slate-400"
+                }`}
+              >
+                <div className="relative aspect-[4/3] bg-slate-100 flex items-center justify-center overflow-hidden">
+                  {thumb ? (
+                    movie ? (
+                      <div className="w-full h-full bg-slate-900 text-white flex flex-col items-center justify-center gap-1">
+                        <Video size={20} className="text-[#FED422]" />
+                        <span className="text-[10px] font-bold">VIDEO</span>
+                      </div>
+                    ) : (
+                      <img
+                        src={thumb}
+                        alt={labels[s]}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-200"
+                      />
+                    )
+                  ) : (
+                    <div className="text-center px-2">
+                      <ImageIcon size={18} className="text-slate-300 mx-auto" />
+                      <span className="text-[10px] font-bold text-slate-400 block mt-0.5">
+                        미등록
+                      </span>
+                    </div>
+                  )}
+                  {item?.file && (
+                    <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-black shadow-xs">
+                      등록됨
+                    </span>
+                  )}
+                </div>
+                <div className="px-2 py-1.5">
+                  <div
+                    className={`text-[11px] font-bold truncate ${
+                      selected ? "text-[#0F172A]" : "text-slate-700"
+                    }`}
+                  >
+                    {labels[s]}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </aside>
+
+      {/* Right Asset Inspector */}
+      <form
+        key={`${slot}-${version}`}
+        onSubmit={handleSave}
+        className="flex-1 flex flex-col min-h-0 bg-slate-100/70"
+      >
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="text-[10px] font-black text-indigo-600 uppercase">
+                  {groupNames[groupFor(slot)]}
+                </span>
+                <h3 className="text-base font-black text-[#0F172A]">
+                  {labels[slot]}
+                </h3>
+              </div>
+              <span
+                className={`px-2.5 py-1 rounded-full text-[11px] font-black ${
+                  previewUrl
+                    ? "bg-amber-100 text-amber-800"
+                    : currentItem?.file
+                      ? "bg-emerald-100 text-emerald-700"
+                      : displaySrc
+                        ? "bg-slate-100 text-slate-600"
+                        : "bg-slate-100 text-slate-400"
+                }`}
+              >
+                {previewUrl
+                  ? "저장 전 미리보기"
+                  : currentItem?.file
+                    ? "직접 등록된 파일"
+                    : displaySrc
+                      ? "기본 이미지"
+                      : "미등록 (랜딩 숨김)"}
+              </span>
             </div>
-            <label>
-              점주 인터뷰 원문 (선택)
-              <textarea
-                name="quote"
-                maxLength={220}
-                rows={3}
-                defaultValue={currentItem?.quote}
-              />
-            </label>
-            <details open={currentItem?.before != null}>
-              <summary>도입 전후 매장 총매출 비교 (선택)</summary>
-              <p>
-                같은 길이의 두 기간과 동일한 집계 기준의 POS 매출을 입력하세요.
-                자료가 없으면 네 칸을 모두 비워 두세요.
+
+            <div className="p-5 space-y-4">
+              {/* Visual Preview Box */}
+              <div className="rounded-xl bg-slate-900/5 border border-slate-200 min-h-[220px] max-h-[340px] flex items-center justify-center overflow-hidden p-3">
+                {displaySrc ? (
+                  displayIsMovie ? (
+                    <video
+                      key={displaySrc}
+                      controls
+                      src={displaySrc}
+                      playsInline
+                      className="max-h-[310px] w-full object-contain rounded-lg"
+                    />
+                  ) : (
+                    <img
+                      src={displaySrc}
+                      alt={`${labels[slot]} 미리보기`}
+                      className="max-h-[310px] w-full object-contain rounded-lg"
+                    />
+                  )
+                ) : (
+                  <div className="text-center py-8 space-y-1.5">
+                    <ImageIcon size={32} className="text-slate-300 mx-auto" />
+                    <p className="text-xs font-bold text-slate-500">
+                      사진이나 영상을 등록한 매장만 랜딩페이지에 표시됩니다.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Upload Zone */}
+              <label className="block rounded-xl border-2 border-dashed border-slate-300 hover:border-[#0F172A] hover:bg-slate-50/80 transition-all p-4 cursor-pointer">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#0F172A] text-[#FED422] flex items-center justify-center shrink-0">
+                      <Upload size={18} />
+                    </div>
+                    <div>
+                      <div className="text-xs font-black text-[#0F172A]">
+                        {choice
+                          ? choice.name
+                          : `교체할 ${photoOnly(slot) ? "사진" : "사진 또는 영상"} 선택`}
+                      </div>
+                      <div className="text-[11px] text-slate-500 mt-0.5">
+                        {choice
+                          ? `${(choice.size / 1048576).toFixed(2)} MB 선택됨 · 저장 버튼을 눌러 반영하세요`
+                          : `${photoOnly(slot) ? "JPG, PNG, WebP" : "JPG, PNG, WebP, MP4, WebM"} · 최대 25MB`}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="px-3.5 py-2 rounded-lg bg-slate-100 text-[#0F172A] text-xs font-bold text-center shrink-0">
+                    파일 찾기
+                  </span>
+                </div>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  disabled={busy}
+                  accept={accept}
+                  onChange={(e) => validateAndPick(e.currentTarget.files?.[0])}
+                  className="sr-only"
+                />
+              </label>
+
+              <p className="text-[11px] text-slate-500 leading-relaxed">
+                {slot.startsWith("hero")
+                  ? "권장 비율: 가로 16:9. 업로드한 첫 화면은 중앙에 문구가 표시됩니다. 파이 등장 효과는 문구·매출 관리에서 제어하세요."
+                  : slot.startsWith("store")
+                    ? "등록 시 매출 순위 아래에 실제 매장 사례 카드로 노출됩니다."
+                    : slot.startsWith("meal")
+                      ? "권장 비율: 세로 1:2. 모바일 화면에서는 중앙 영역을 기준으로 표시됩니다."
+                      : photoOnly(slot)
+                        ? "권장 비율: 가로 16:9 배경 사진 (동영상 불가)."
+                        : "권장 비율: 가로 4:3 정돈된 제품/운영 컷."}
               </p>
-              <div className="pair">
-                <label>
-                  도입 전 기간
+            </div>
+          </div>
+
+          {isStore && (
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xs p-5 space-y-4">
+              <h4 className="text-sm font-black text-[#0F172A]">
+                매장 사례 상세 정보
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    매장명 *
+                  </label>
+                  <input
+                    name="store"
+                    required
+                    maxLength={100}
+                    defaultValue={currentItem?.store}
+                    placeholder="예: 120PIE 강남역점"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#0F172A]"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    매장 주소 또는 지역 *
+                  </label>
+                  <input
+                    name="address"
+                    required
+                    maxLength={100}
+                    defaultValue={currentItem?.address}
+                    placeholder="예: 서울 강남구 역삼동"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#0F172A]"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  점주 인터뷰 원문 (선택)
+                </label>
+                <textarea
+                  name="quote"
+                  maxLength={220}
+                  rows={3}
+                  defaultValue={currentItem?.quote}
+                  placeholder="점주가 공개에 동의한 실제 인터뷰 원문을 입력하세요."
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-[#0F172A]"
+                />
+              </div>
+
+              <details
+                open={currentItem?.before != null}
+                className="rounded-xl bg-slate-50 border border-slate-200 p-4"
+              >
+                <summary className="text-xs font-black text-slate-700 cursor-pointer select-none">
+                  도입 전후 매장 총매출 비교 (선택)
+                </summary>
+                <p className="text-[11px] text-slate-500 mt-1.5 mb-3">
+                  동일 길이의 두 기간과 같은 집계 기준의 POS 매출을 입력하세요. 자료가 없으면 모두 비워 두세요.
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <input
                     name="period1"
-                    placeholder="연월 또는 기간"
+                    placeholder="도입 전 기간 (예: 2026년 3월)"
                     defaultValue={currentItem?.period1}
+                    className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs"
                   />
-                </label>
-                <label>
-                  도입 전 매출 (원)
                   <input
                     type="number"
                     min="0"
                     max="99999999999"
                     name="before"
+                    placeholder="도입 전 매출 (원)"
                     defaultValue={currentItem?.before}
+                    className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-mono"
                   />
-                </label>
-                <label>
-                  도입 후 기간
                   <input
                     name="period2"
-                    placeholder="연월 또는 기간"
+                    placeholder="도입 후 기간 (예: 2026년 5월)"
                     defaultValue={currentItem?.period2}
+                    className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs"
                   />
-                </label>
-                <label>
-                  도입 후 매출 (원)
                   <input
                     type="number"
                     min="0"
                     max="99999999999"
                     name="after"
+                    placeholder="도입 후 매출 (원)"
                     defaultValue={currentItem?.after}
+                    className="px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs font-mono"
                   />
-                </label>
-              </div>
-            </details>
-          </>
-        )}
-        <label className="tick">
-          <input name="verified" type="checkbox" required />
-          사진·영상 사용 권한과 기재한 정보의 근거, 인터뷰 공개 동의를
-          확인했습니다.
-        </label>
-        <div className="admin-tools">
-          <button type="submit" className="action black" disabled={busy}>
-            <CircleCheck size={20} />
-            {busy ? "저장 중…" : "저장하고 반영"}
-          </button>
-          {currentItem?.file && (
-            <button type="button" disabled={busy} onClick={handleReset}>
-              기본 상태로 복원
-            </button>
+                </div>
+              </details>
+            </div>
           )}
+        </div>
+
+        {/* Sticky Media Footer Bar */}
+        <div className="border-t border-slate-200 bg-white px-4 sm:px-5 py-3 shrink-0 space-y-2.5">
+          {notice && (
+            <div
+              role="status"
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 ${
+                notice.type === "error"
+                  ? "bg-red-50 text-red-700 border border-red-200"
+                  : notice.type === "success"
+                    ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                    : "bg-indigo-50 text-indigo-700 border border-indigo-200"
+              }`}
+            >
+              {notice.type === "error" ? (
+                <AlertCircle size={14} />
+              ) : (
+                <CircleCheck size={14} />
+              )}
+              <span>{notice.text}</span>
+            </div>
+          )}
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+              <input
+                name="verified"
+                type="checkbox"
+                required
+                className="w-4 h-4 rounded accent-[#0F172A] cursor-pointer"
+              />
+              <span>사용 권한·근거·인터뷰 공개 동의를 확인했습니다</span>
+            </label>
+
+            <div className="flex items-center gap-2 ml-auto sm:ml-0">
+              {currentItem?.file && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={handleReset}
+                  className="px-3 py-2 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-600 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-45"
+                >
+                  <Trash2 size={14} />
+                  <span>기본 상태로 복원</span>
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={busy}
+                className="px-5 py-2 rounded-xl bg-[#FED422] hover:brightness-95 text-[#0F172A] text-xs font-black inline-flex items-center gap-1.5 shadow-sm transition-all cursor-pointer disabled:opacity-45"
+              >
+                <CircleCheck size={15} />
+                <span>{busy ? "저장 중..." : "저장하고 반영"}</span>
+              </button>
+            </div>
+          </div>
         </div>
       </form>
     </div>
@@ -1149,38 +1756,85 @@ export default function PieV4EditorModal({
   onToast: (msg: string) => void;
 }) {
   const [tab, setTab] = useState<"copy" | "assets">("copy");
+  const [metaText, setMetaText] = useState("불러오는 중...");
+
   const adminMedia = (useQuery(api.pieV4.getAdminMedia, { configKey }) ||
     {}) as Materials;
   const publicConfig = useQuery(api.pieV4.getPublicConfig, { configKey });
   const mergedPreviewMedia = (publicConfig?.media as Materials) || adminMedia;
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs flex items-start justify-center p-2 sm:p-5 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-4xl bg-[#f2f5fa] rounded-2xl shadow-2xl overflow-hidden my-2 sm:my-4"
+        className="w-full max-w-[1440px] h-[94vh] bg-white rounded-2xl shadow-2xl border border-slate-700/40 overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="sticky top-0 z-20 bg-[#121d56] text-white px-5 py-4 flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <div className="text-[11px] font-bold text-[#ffdc1b] tracking-wide">
-              120겹파이 샵인샵 v4 콘텐츠 편집기
+        {/* Sleek Studio Header */}
+        <header className="bg-[#0F172A] text-white px-4 sm:px-5 py-3 flex flex-wrap lg:flex-nowrap items-center justify-between gap-3 shrink-0 border-b border-slate-800">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="px-2 py-1 rounded-lg bg-[#FED422] text-[#0F172A] text-[11px] font-black shrink-0">
+              v4
+            </span>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-black truncate">
+                  {title}
+                </h2>
+                <code className="hidden sm:inline px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-mono text-slate-300 shrink-0">
+                  {publicPath}
+                </code>
+              </div>
+              <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                {metaText} · 상담 접수는 기존 관리자 <strong className="text-slate-200">상담 관리</strong> 및 <strong className="text-slate-200">추적</strong>에 자동 통합됩니다
+              </p>
             </div>
-            <h2 className="text-base sm:text-lg font-black truncate">
-              {title}{" "}
-              <span className="text-xs font-mono text-white/70 font-normal">
-                ({publicPath})
-              </span>
-            </h2>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+
+          {/* Center Segmented Tab Switcher */}
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-800 border border-slate-700 shrink-0 order-3 lg:order-2 w-full lg:w-auto">
+            <button
+              type="button"
+              onClick={() => setTab("copy")}
+              className={`flex-1 lg:flex-none px-4 py-1.5 rounded-lg text-xs font-black inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                tab === "copy"
+                  ? "bg-white text-[#0F172A] shadow-xs"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              <Type size={14} />
+              <span>문구·매출 관리</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab("assets")}
+              className={`flex-1 lg:flex-none px-4 py-1.5 rounded-lg text-xs font-black inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                tab === "assets"
+                  ? "bg-white text-[#0F172A] shadow-xs"
+                  : "text-slate-300 hover:text-white"
+              }`}
+            >
+              <ImageIcon size={14} />
+              <span>사진·영상·매장 사례</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0 order-2 lg:order-3">
             <a
               href={publicPath}
               target="_blank"
               rel="noreferrer"
-              className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold inline-flex items-center gap-1"
+              className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
             >
               <ExternalLink size={13} />
               <span className="hidden sm:inline">페이지 열기</span>
@@ -1188,57 +1842,38 @@ export default function PieV4EditorModal({
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer"
               aria-label="편집기 닫기"
+              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 transition-colors cursor-pointer"
             >
               <X size={18} />
             </button>
           </div>
+        </header>
+
+        {/* Tab Bodies */}
+        <div
+          className={
+            tab === "copy" ? "flex-1 flex flex-col min-h-0" : "hidden"
+          }
+        >
+          <CopyEditorPanel
+            configKey={configKey}
+            media={mergedPreviewMedia}
+            onToast={onToast}
+            onMetaChange={setMetaText}
+          />
         </div>
 
-        <div className="pie-v4-editor p-4 sm:p-6">
-          <div className="adminNav" style={{ marginTop: 0 }}>
-            <button
-              type="button"
-              aria-pressed={tab === "copy"}
-              onClick={() => setTab("copy")}
-              className="inline-flex items-center justify-center gap-2"
-            >
-              <Type size={18} />
-              <span>문구·매출 관리</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={tab === "assets"}
-              onClick={() => setTab("assets")}
-              className="inline-flex items-center justify-center gap-2"
-            >
-              <ImageIcon size={18} />
-              <span>사진·영상·매장 사례</span>
-            </button>
-          </div>
-
-          <div className="text-xs text-slate-500 bg-white/80 rounded-lg px-3.5 py-2.5 mt-3 border border-slate-200/80">
-            상담 접수 내역은 기존 관리자 <strong>상담 관리</strong> 탭과 랜딩페이지 관리의{" "}
-            <strong>추적</strong> 상세 화면에서 통합 관리됩니다.
-          </div>
-
-          <div hidden={tab !== "copy"}>
-            <CopyEditorPanel
-              configKey={configKey}
-              publicPath={publicPath}
-              media={mergedPreviewMedia}
-              onToast={onToast}
-            />
-          </div>
-
-          <div hidden={tab !== "assets"}>
-            <MediaEditorPanel
-              configKey={configKey}
-              items={adminMedia}
-              onToast={onToast}
-            />
-          </div>
+        <div
+          className={
+            tab === "assets" ? "flex-1 flex flex-col min-h-0" : "hidden"
+          }
+        >
+          <MediaEditorPanel
+            configKey={configKey}
+            items={adminMedia}
+            onToast={onToast}
+          />
         </div>
       </div>
     </div>
