@@ -1,11 +1,36 @@
 import { query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 
+function getKstToday(): string {
+  const offset = 9 * 60 * 60 * 1000;
+  return new Date(Date.now() + offset).toISOString().split("T")[0];
+}
+
+function matchesPopupTarget(popupTargetPage: string | undefined, requestedPage: string | undefined): boolean {
+  if (!requestedPage) return true;
+  const raw = (popupTargetPage || "all").trim();
+  if (!raw || raw === "all") return true;
+
+  const parts = raw
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  if (parts.includes("all")) return true;
+  if (parts.includes(requestedPage)) return true;
+
+  // 기존 "landing" 값 호환 처리
+  if (requestedPage === "franchise" && parts.includes("landing")) return true;
+  if (requestedPage === "landing" && (parts.includes("landing") || parts.includes("franchise"))) return true;
+
+  return false;
+}
+
 // 1. 특정 페이지에서 현재 노출할 팝업 가져오기 (게시 기간 + 노출 상태 + 타겟 페이지 필터 - 단일)
 export const get = query({
-  args: { targetPage: v.optional(v.string()) }, // "landing" | "portal"
+  args: { targetPage: v.optional(v.string()) }, // "portal" | "brand" | "franchise" | "landing"
   handler: async (ctx: any, args: any) => {
-    const today = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
+    const today = getKstToday(); // YYYY-MM-DD (KST)
     const popups = await ctx.db.query("popups").collect();
 
     // 유효한 팝업 필터링
@@ -13,9 +38,8 @@ export const get = query({
       // 1. 활성화 여부
       if (!p.isActive) return false;
 
-      // 2. 타겟 페이지 일치 여부 (필드가 누락된 기존 팝업은 기본값 "all"로 간주)
-      const target = p.targetPage || "all";
-      if (args.targetPage && target !== "all" && target !== args.targetPage) {
+      // 2. 타겟 페이지 일치 여부 (누락/all/다중선택/legacy landing 지원)
+      if (!matchesPopupTarget(p.targetPage, args.targetPage)) {
         return false;
       }
 
@@ -40,17 +64,16 @@ export const get = query({
 
 // 1-1. 특정 페이지에서 현재 노출할 모든 활성 팝업 리스트 가져오기 (다중 팝업 지원)
 export const getAllActive = query({
-  args: { targetPage: v.optional(v.string()) }, // "landing" | "portal"
+  args: { targetPage: v.optional(v.string()) }, // "portal" | "brand" | "franchise" | "landing"
   handler: async (ctx: any, args: any) => {
-    const today = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
+    const today = getKstToday(); // YYYY-MM-DD (KST)
     const popups = await ctx.db.query("popups").collect();
 
     // 유효한 팝업 필터링
     const activePopups = popups.filter((p: any) => {
       if (!p.isActive) return false;
 
-      const target = p.targetPage || "all";
-      if (args.targetPage && target !== "all" && target !== args.targetPage) {
+      if (!matchesPopupTarget(p.targetPage, args.targetPage)) {
         return false;
       }
 

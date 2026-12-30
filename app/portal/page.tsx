@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import Link from "next/link";
+import { isPopupCurrentlyActive } from "@/app/utils/popup";
 import { useModalBackHandler } from "@/components/MobileBackManager";
 import {
   LayoutDashboard,
@@ -603,15 +604,7 @@ export default function PortalPage() {
   const convexPopupsList = useQuery(api.popups.list);
   const convexActivePopups = useMemo(() => {
     if (!convexPopupsList) return undefined;
-    const today = new Date().toISOString().split("T")[0];
-    return convexPopupsList.filter((p: any) => {
-      if (!p.isActive) return false;
-      const target = p.targetPage || "all";
-      if (target !== "all" && target !== "portal") return false;
-      if (p.startDate && p.startDate > today) return false;
-      if (p.endDate && p.endDate < today) return false;
-      return true;
-    });
+    return convexPopupsList.filter((p: any) => isPopupCurrentlyActive(p, "portal"));
   }, [convexPopupsList]);
   const convexFloating = useQuery(api.floatings.get);
   const convexStores = useQuery(api.stores.get);

@@ -16,6 +16,7 @@ import QuickInquiryBar from "@/components/landing-v6/QuickInquiryBar";
 import InteriorConcept from "@/components/landing-v6/InteriorConcept";
 import ConsultationForm from "@/components/ConsultationForm";
 import RightFloatingQuickBar from "@/components/RightFloatingQuickBar";
+import SitePopupModal from "@/components/SitePopupModal";
 import BrandHeader from "@/components/BrandHeader";
 import Footer from "@/app/components/Footer";
 
@@ -1777,6 +1778,9 @@ export default function BrandHome() {
 
       {/* Right Floating Quick Docking Bar */}
       <RightFloatingQuickBar onOpenConsultation={() => setIsConsulting(true)} hasBanner={false} />
+
+      {/* Real-time Admin Popup Modal */}
+      <SitePopupModal targetPage="brand" onInquiryClick={() => setIsConsulting(true)} />
     </div>
   );
 }

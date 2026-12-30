@@ -5,6 +5,14 @@ import { useQuery, useMutation, useAction } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { optimizeCloudinaryUrl } from "@/app/utils/cloudinary";
 import { getInstagramThumbnailUrl } from "@/app/utils/instagram";
+import {
+  POPUP_TARGETS,
+  POPUP_TARGET_META,
+  PopupTarget,
+  getKstToday,
+  parsePopupTargets,
+  serializePopupTargets,
+} from "@/app/utils/popup";
 import Link from "next/link";
 import { getPartnerGradeName, PARTNER_GRADES } from "@/app/constants/partnerGrades";
 import { useModalBackHandler } from "@/components/MobileBackManager";
@@ -2221,7 +2229,7 @@ export default function AdminPage() {
   const [selectedPopupForEdit, setSelectedPopupForEdit] = useState<any | null>(null);
   const [popupStartDate, setPopupStartDate] = useState<string>("");
   const [popupEndDate, setPopupEndDate] = useState<string>("");
-  const [popupTargetPage, setPopupTargetPage] = useState<string>("all");
+  const [popupTargetPages, setPopupTargetPages] = useState<PopupTarget[]>([...POPUP_TARGETS]);
 
   const [popupActive, setPopupActive] = useState<boolean>(true);
   const [popupTitle, setPopupTitle] = useState<string>("");
@@ -4584,7 +4592,7 @@ export default function AdminPage() {
       setPopupBtnTextSize(pop.btnTextSize || "12px");
       setPopupStartDate(pop.startDate || "");
       setPopupEndDate(pop.endDate || "");
-      setPopupTargetPage(pop.targetPage || "all");
+      setPopupTargetPages(parsePopupTargets(pop.targetPage));
     } else {
       setSelectedPopupForEdit(null);
       setPopupActive(true);
@@ -4600,9 +4608,9 @@ export default function AdminPage() {
       setPopupBtnBgColor("#f25f8a");
       setPopupBtnTextColor("#ffffff");
       setPopupBtnTextSize("12px");
-      setPopupStartDate(new Date().toISOString().split("T")[0]);
+      setPopupStartDate(getKstToday());
       setPopupEndDate("");
-      setPopupTargetPage("all");
+      setPopupTargetPages([...POPUP_TARGETS]);
     }
     setShowPopupModal(true);
   };
@@ -4840,6 +4848,10 @@ export default function AdminPage() {
       alert("3:4 비율의 팝업 이미지를 등록하거나 업로드해 주세요.");
       return;
     }
+    if (popupTargetPages.length === 0) {
+      alert("게시 대상 페이지를 최소 1곳 이상 선택해 주세요.");
+      return;
+    }
 
     try {
       const payload: any = {
@@ -4850,7 +4862,7 @@ export default function AdminPage() {
         link: popupLink.trim() || undefined,
         startDate: popupStartDate || undefined,
         endDate: popupEndDate || undefined,
-        targetPage: popupTargetPage,
+        targetPage: serializePopupTargets(popupTargetPages),
       };
 
       if (selectedPopupForEdit) {
@@ -4867,7 +4879,11 @@ export default function AdminPage() {
         localStorage.removeItem("120_cached_popups_portal");
         localStorage.removeItem("120_cached_popups_landing");
         localStorage.removeItem("120_popups");
+        localStorage.removeItem("120_popup_closed_map_brand");
+        localStorage.removeItem("120_popup_closed_map_franchise");
         sessionStorage.removeItem("120_popup_closed_session");
+        sessionStorage.removeItem("120_popup_closed_session_brand");
+        sessionStorage.removeItem("120_popup_closed_session_franchise");
       }
 
       setShowPopupModal(false);
@@ -11062,7 +11078,7 @@ export default function AdminPage() {
                         실시간 팝업 히스토리 & 노출 제어
                       </h3>
                       <p className="text-[10px] text-slate-400 font-bold">
-                        랜딩 페이지와 점주 포털 홈에 노출되는 모든 팝업을 등록하고, 게시 기간 및 대상 페이지별로 스마트하게 이력을 관리합니다.
+                        점주 포털(/portal), 브랜드 홈페이지(/brand), 창업 홈페이지(/franchise)에 노출되는 팝업을 개별 또는 다중 선택하여 관리합니다.
                       </p>
                     </div>
                     <button
@@ -11105,20 +11121,12 @@ export default function AdminPage() {
                             </tr>
                           ) : (
                             convexPopupsList.map((pop: any) => {
-                              const today = new Date().toISOString().split("T")[0];
+                              const today = getKstToday();
                               const isStarted = !pop.startDate || pop.startDate <= today;
                               const isEnded = pop.endDate && pop.endDate < today;
                               const isPeriodActive = isStarted && !isEnded;
-                              
-                              let pageBadge = "bg-slate-100 text-slate-700";
-                              let pageText = "전체 페이지";
-                              if (pop.targetPage === "landing") {
-                                pageBadge = "bg-blue-50 text-blue-700 border border-blue-200/60";
-                                pageText = "💻 랜딩 페이지";
-                              } else if (pop.targetPage === "portal") {
-                                pageBadge = "bg-amber-50 text-amber-700 border border-amber-200/60";
-                                pageText = "📢 점주 포털";
-                              }
+                              const parsedTargets = parsePopupTargets(pop.targetPage);
+                              const isAllTargets = parsedTargets.length === POPUP_TARGETS.length;
 
                               return (
                                 <tr key={pop._id} className="hover:bg-slate-50 transition-colors">
@@ -11179,9 +11187,22 @@ export default function AdminPage() {
                                     )}
                                   </td>
                                   <td className="p-4">
-                                    <span className={`px-2.5 py-1 rounded-lg text-[10px] font-extrabold shadow-2xs inline-block ${pageBadge}`}>
-                                      {pageText}
-                                    </span>
+                                    {isAllTargets ? (
+                                      <span className="px-2.5 py-1 rounded-lg text-[10px] font-extrabold shadow-2xs inline-block bg-slate-100 text-slate-700 border border-slate-200/70">
+                                        전체 페이지 (3곳)
+                                      </span>
+                                    ) : (
+                                      <div className="flex flex-wrap gap-1">
+                                        {parsedTargets.map((t) => (
+                                          <span
+                                            key={t}
+                                            className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold shadow-2xs inline-block whitespace-nowrap ${POPUP_TARGET_META[t].badgeClass}`}
+                                          >
+                                            {POPUP_TARGET_META[t].shortLabel}
+                                          </span>
+                                        ))}
+                                      </div>
+                                    )}
                                   </td>
                                   <td className="p-4 text-[11px] text-slate-600 font-semibold">
                                     {pop.startDate || "무제한"} ~ {pop.endDate || "상시"}
@@ -11256,20 +11277,74 @@ export default function AdminPage() {
                                 </span>
                               </div>
 
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="space-y-1.5">
-                                  <label className="text-xs font-semibold text-slate-700 block">게시 대상 페이지 <span className="text-red-500">*</span></label>
-                                  <select
-                                    value={popupTargetPage}
-                                    onChange={(e) => setPopupTargetPage(e.target.value)}
-                                    className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2.5 text-xs font-medium text-slate-800 focus:bg-white focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 cursor-pointer outline-none transition-all"
-                                  >
-                                    <option value="all">전체 페이지 노출 (landing + portal)</option>
-                                    <option value="landing">💻 홈페이지 메인 랜딩 (landing)</option>
-                                    <option value="portal">📢 가맹점 점주 포털 홈 (portal)</option>
-                                  </select>
+                              <div className="space-y-4">
+                                <div className="space-y-2">
+                                  <div className="flex items-center justify-between gap-2">
+                                    <label className="text-xs font-semibold text-slate-700 block">
+                                      게시 대상 페이지 (복수 선택 가능) <span className="text-red-500">*</span>
+                                    </label>
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (popupTargetPages.length === POPUP_TARGETS.length) {
+                                          setPopupTargetPages([]);
+                                        } else {
+                                          setPopupTargetPages([...POPUP_TARGETS]);
+                                        }
+                                      }}
+                                      className="text-[11px] font-bold text-amber-700 hover:text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200/70 px-2 py-0.5 rounded-md transition-colors cursor-pointer"
+                                    >
+                                      {popupTargetPages.length === POPUP_TARGETS.length ? "전체 해제" : "전체 선택"}
+                                    </button>
+                                  </div>
+                                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    {POPUP_TARGETS.map((targetKey) => {
+                                      const meta = POPUP_TARGET_META[targetKey];
+                                      const isSelected = popupTargetPages.includes(targetKey);
+                                      return (
+                                        <button
+                                          key={targetKey}
+                                          type="button"
+                                          onClick={() => {
+                                            setPopupTargetPages((prev) =>
+                                              prev.includes(targetKey)
+                                                ? prev.filter((item) => item !== targetKey)
+                                                : POPUP_TARGETS.filter((item) => prev.includes(item) || item === targetKey)
+                                            );
+                                          }}
+                                          className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-lg border text-left text-xs font-bold transition-all cursor-pointer ${
+                                            isSelected
+                                              ? meta.activeBtnClass
+                                              : "bg-slate-50 border-slate-200 text-slate-500 hover:bg-white hover:text-slate-800"
+                                          }`}
+                                          aria-pressed={isSelected}
+                                        >
+                                          <div className="flex flex-col min-w-0">
+                                            <span className="truncate">{meta.shortLabel}</span>
+                                            <span className="text-[10px] font-medium opacity-75 truncate">{meta.path}</span>
+                                          </div>
+                                          <span
+                                            className={`w-4 h-4 rounded flex items-center justify-center shrink-0 border transition-colors ${
+                                              isSelected
+                                                ? "bg-slate-900 border-slate-900 text-white"
+                                                : "bg-white border-slate-300"
+                                            }`}
+                                          >
+                                            {isSelected && <Check size={11} strokeWidth={3} />}
+                                          </span>
+                                        </button>
+                                      );
+                                    })}
+                                  </div>
+                                  <p className="text-[11px] text-slate-400">
+                                    {popupTargetPages.length === POPUP_TARGETS.length
+                                      ? "현재 3곳 모두 선택됨 (전체 페이지 노출로 저장됩니다)."
+                                      : popupTargetPages.length === 0
+                                      ? "최소 1곳 이상의 게시 대상 페이지를 선택해 주세요."
+                                      : `선택됨: ${popupTargetPages.map((t) => POPUP_TARGET_META[t].shortLabel).join(", ")}`}
+                                  </p>
                                 </div>
-                                <div className="space-y-1.5">
+                                <div className="space-y-1.5 max-w-xs">
                                   <label className="text-xs font-semibold text-slate-700 block">노출 활성화 상태</label>
                                   <div className="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-lg px-3.5 py-2">
                                     <button

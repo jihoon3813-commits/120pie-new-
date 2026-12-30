@@ -26,6 +26,7 @@ import Footer from "./Footer";
 import FloatingAndInquiry from "@/app/components/FloatingAndInquiry";
 import QuickInquiryBar from "./QuickInquiryBar";
 import RightFloatingQuickBar from "@/components/RightFloatingQuickBar";
+import SitePopupModal from "@/components/SitePopupModal";
 import MobileBottomInquiryBar from "@/components/MobileBottomInquiryBar";
 import { useModalBackHandler } from "@/components/MobileBackManager";
 
@@ -128,6 +129,9 @@ export default function LandingV6Client() {
 
       {/* 모바일 상시 고정 하단 상담신청바 */}
       <MobileBottomInquiryBar onOpenConsultation={openContactModal} />
+
+      {/* Real-time Admin Popup Modal */}
+      <SitePopupModal targetPage="franchise" onInquiryClick={openContactModal} />
     </div>
   );
 }

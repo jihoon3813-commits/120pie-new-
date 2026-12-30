@@ -8,6 +8,7 @@ import Footer from "@/app/components/Footer";
 import { MENU_DATA, MenuItem } from "@/app/constants/menu";
 import { api } from "../../convex/_generated/api";
 import { optimizeCloudinaryUrl } from "@/app/utils/cloudinary";
+import { isPopupCurrentlyActive } from "@/app/utils/popup";
 import { triggerConsultationSms } from "@/app/utils/sms";
 import {
   ArrowRight,
@@ -1115,15 +1116,7 @@ export default function HomeV3({ variant = "v3" }: { variant?: "v3" | "v4" | "v5
   const convexPopupsList = useQuery(api.popups.list);
   const convexActivePopups = useMemo(() => {
     if (!convexPopupsList) return undefined;
-    const today = new Date().toISOString().split("T")[0];
-    return convexPopupsList.filter((p: any) => {
-      if (!p.isActive) return false;
-      const target = p.targetPage || "all";
-      if (target !== "all" && target !== "landing") return false;
-      if (p.startDate && p.startDate > today) return false;
-      if (p.endDate && p.endDate < today) return false;
-      return true;
-    });
+    return convexPopupsList.filter((p: any) => isPopupCurrentlyActive(p, "landing"));
   }, [convexPopupsList]);
   const convexFloating = useQuery(api.floatings.get);
   const addInquiry = useMutation(api.inquiries.add);
