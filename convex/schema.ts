@@ -2,6 +2,11 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 export default defineSchema({
+  pieMetaReceipts: defineTable({
+    key: v.string(),
+    expires: v.number(),
+  }).index("by_key", ["key"]).index("by_expiry", ["expires"]),
+
   popups: defineTable({
     isActive: v.boolean(),
     title: v.string(),
