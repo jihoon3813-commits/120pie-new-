@@ -1,11 +1,62 @@
-import { query, mutation } from "./_generated/server";
+import { internalMutation, query, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 
+// The private browser cookie never appears in the approval request.
+// Issue grants only through the authenticated Convex dashboard (internal).
+async function device(ctx: any, token?: string) {
+  if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  const digest = Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, "0")).join("");
+  return await ctx.db.query("pieHqSessions")
+    .withIndex("by_digest", (q:any) => q.eq("digest", digest)).unique();
+}
+
+export const approveDevice = internalMutation({
+  args: { digest: v.string() },
+  handler: async (ctx, {digest}) => {
+    if (!/^[0-9a-f]{64}$/.test(digest)) throw Error("Invalid device identifier");
+    const now = Date.now();
+    const expired = await ctx.db.query("pieHqSessions")
+      .withIndex("by_expiry", q=>q.lte("expiresAt", now)).take(50);
+    for (const old of expired) await ctx.db.delete(old._id);
+    const existing = await ctx.db.query("pieHqSessions")
+      .withIndex("by_digest", q=>q.eq("digest",digest)).unique();
+    if (existing) return {expiresAt:existing.expiresAt};
+    const expiresAt = now + 7 * 86400000;
+    await ctx.db.insert("pieHqSessions", {digest, expiresAt});
+    return {expiresAt};
+  },
+});
+
+export const revokeDevice = internalMutation({
+  args: {digest: v.string()},
+  handler: async (ctx, {digest}) => {
+    const grant = await ctx.db.query("pieHqSessions")
+      .withIndex("by_digest", q=>q.eq("digest",digest)).unique();
+    if (grant) await ctx.db.delete(grant._id);
+  },
+});
+
+export const signOut = mutation({
+  args: {hqToken: v.string()},
+  handler: async (ctx, {hqToken}) => {
+    const grant = await device(ctx, hqToken);
+    if (grant) await ctx.db.delete(grant._id);
+  },
+});
+
+async function authorized(ctx: any, token?: string) {
+  const grant = await device(ctx, token);
+  return !!grant && grant.expiresAt > Date.now();
+}
+
 export const list = query({
-  args: {},
-  handler: async (ctx: any) => {
-    return await ctx.db.query("inquiries").collect();
+  args: {hqToken:v.optional(v.string())},
+  handler: async (ctx: any, {hqToken}) => {
+    const grant = await device(ctx, hqToken);
+    if (!grant || grant.expiresAt <= Date.now()) return null;
+    return {expiresAt:grant.expiresAt, rows:await ctx.db.query("inquiries").collect()};
   },
 });
 
@@ -13,6 +64,7 @@ export const list = query({
 export const listByPartner = query({
   args: { partnerId: v.string() },
   handler: async (ctx: any, args: { partnerId: string }) => {
+    if (!args.partnerId.trim()) return [];
     const list = await ctx.db
       .query("inquiries")
       .withIndex("by_partner_id", (q: any) => q.eq("partnerId", args.partnerId))
@@ -112,6 +164,7 @@ export const add = mutation({
 export const updateStatus = mutation({
   args: {
     _id: v.id("inquiries"),
+    hqToken: v.optional(v.string()),
     status: v.optional(v.string()),
     partnerMemo: v.optional(v.string()),
     landingSlug: v.optional(v.string()),
@@ -122,6 +175,8 @@ export const updateStatus = mutation({
     utmCampaign: v.optional(v.string()),
   },
   handler: async (ctx: any, args: any) => {
+    const row = await ctx.db.get(args._id);
+    if (!row || ((!row.partnerId || args.hqToken !== undefined) && !(await authorized(ctx, args.hqToken)))) throw Error("HQ_AUTH");
     const patch: any = {};
     if (args.status !== undefined) patch.status = args.status;
     if (args.partnerMemo !== undefined) patch.partnerMemo = args.partnerMemo;
@@ -131,8 +186,9 @@ export const updateStatus = mutation({
 });
 
 export const deleteInquiry = mutation({
-  args: { _id: v.id("inquiries") },
+  args: { _id: v.id("inquiries"), hqToken:v.optional(v.string()) },
   handler: async (ctx: any, args: any) => {
+    if (!(await authorized(ctx, args.hqToken))) throw Error("HQ_AUTH");
     await ctx.db.delete(args._id);
     return true;
   },
