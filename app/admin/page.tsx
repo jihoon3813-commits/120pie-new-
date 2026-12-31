@@ -827,6 +827,17 @@ const getFormattedCurrentDateTime = () => {
   return `${year}-${month}-${day} ${hours}:${minutes}`;
 };
 
+async function hqRequest(action:string, fields:Record<string,unknown>={}) {
+  const r = await fetch("/api/hq-inquiries", {
+    method:"POST", credentials:"same-origin", cache:"no-store", keepalive:action==="logout",
+    headers:{"Content-Type":"application/json","X-Pie-Hq":"1"},
+    body:JSON.stringify({...fields,action}),
+  });
+  if (r.status===401 && action==="list") return null;
+  if (!r.ok) throw new Error("본사 상담 인증을 확인하세요.");
+  return r.json();
+}
+
 export default function AdminPage() {
   // Analytics State
   const [analyticsDateFilter, setAnalyticsDateFilter] = useState<string>("week");
@@ -952,7 +963,7 @@ export default function AdminPage() {
   const sendSmsAction = useAction(api.aligo.sendSms);
   const convexPopup = useQuery(api.popups.get);
   const convexFloating = useQuery(api.floatings.get);
-  const convexInquiries = useQuery(api.inquiries.list);
+
   const convexGallery = useQuery(api.gallery.list);
   const convexProducts = useQuery(api.products.get);
   const convexOrders = useQuery(api.orders.list);
@@ -976,7 +987,7 @@ export default function AdminPage() {
   const convexStoreInquiries = useQuery(api.storeInquiries.list);
   const answerInquiryMutation = useMutation(api.storeInquiries.answerInquiry);
   const deleteInquiryMutation = useMutation(api.storeInquiries.deleteInquiry);
-  const deleteConsultationMutation = useMutation(api.inquiries.deleteInquiry);
+
 
   const convexNotices = useQuery(api.notices.list);
   const saveNoticeMutation = useMutation(api.notices.createOrUpdate);
@@ -1136,11 +1147,7 @@ export default function AdminPage() {
     }
   }, [convexStoreInquiries]);
 
-  useEffect(() => {
-    if (convexInquiries) {
-      setConsultations(convexInquiries as any[]);
-    }
-  }, [convexInquiries]);
+
 
   useEffect(() => {
     if (convexGallery) {
@@ -1269,6 +1276,9 @@ export default function AdminPage() {
   const handleLogout = (e?: React.MouseEvent) => {
     if (e) e.preventDefault();
     localStorage.removeItem("120_admin_logged_in");
+    lockHq();
+    setHqDevice("");
+    void hqRequest("logout").catch(()=>alert("본사 상담 서버 로그아웃을 확인하지 못했습니다. 로그아웃을 다시 시도해 주세요."));
     setIsLoggedIn(false);
     triggerToast("어드민 세션이 안전하게 종료되었습니다.");
   };
@@ -1306,6 +1316,58 @@ export default function AdminPage() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [consultations, setConsultations] = useState<any[]>([]);
   const [selectedConsultation, setSelectedConsultation] = useState<any | null>(null);
+  const [hqDevice, setHqDevice] = useState("");
+  const [hqUntil, setHqUntil] = useState(0);
+  const [hqNotice, setHqNotice] = useState("상담 권한 확인 중");
+  const [hqNonce, refreshHq] = React.useReducer((n:number)=>n+1,0);
+  const hqSequence = useRef(0);
+  function lockHq(message="본사 상담 내역은 승인된 브라우저에서만 열립니다.") {
+    hqSequence.current++;
+    setConsultations([]);
+    setSelectedConsultation(null);
+    setHqUntil(0);
+    setHqNotice(message);
+  }
+  async function requestHq() {
+    try {
+      const data = await hqRequest("enroll");
+      if (!/^[a-f0-9]{64}$/.test(data.digest)) throw Error();
+      setHqDevice(data.digest);
+      refreshHq();
+    } catch { setHqNotice("기기 확인에 실패했습니다. 잠시 후 다시 시도해 주세요."); }
+  }
+  useEffect(()=>{
+    if(!isLoggedIn) return;
+    let stopped=false;
+    const read = async () => {
+      const seq=++hqSequence.current;
+      try {
+        const state=await hqRequest("list");
+        if(stopped || seq!==hqSequence.current) return;
+        if(!state || !Array.isArray(state.rows) || !(state.expiresAt>Date.now())) {
+          lockHq(); return;
+        }
+        setHqDevice(""); setConsultations(state.rows); setHqUntil(state.expiresAt);
+      } catch {
+        if (!stopped && seq===hqSequence.current) lockHq("상담 서버 연결을 확인한 후 다시 시도해 주세요.");
+      }
+    };
+    void read();
+    const tick=window.setInterval(read,hqDevice ? 10000 : 60000);
+    window.addEventListener("focus",read);
+    return ()=>{stopped=true; window.clearInterval(tick); window.removeEventListener("focus",read);};
+  },[isLoggedIn,hqNonce,hqDevice]);
+  useEffect(()=>{
+    if(!hqUntil) return;
+    const timer=window.setTimeout(()=>lockHq("본사 인증이 만료되었습니다."),Math.max(0,hqUntil-Date.now()));
+    return ()=>window.clearTimeout(timer);
+  },[hqUntil]);
+  const deleteConsultationMutation = async (v:{_id:string}) => {
+    await hqRequest("delete",v); refreshHq();
+  };
+  const updateConsultationStatusMutation = async (v:{_id:string;status:string}) => {
+    await hqRequest("status",v); refreshHq();
+  };
   const [notices, setNotices] = useState<Notice[]>([]);
   const [trainings, setTrainings] = useState<Material[]>([]);
   const [prs, setPrs] = useState<Material[]>([]);
@@ -1374,7 +1436,7 @@ export default function AdminPage() {
 
   // 상담문의 파트너 구분 필터 및 상태 변경 뮤테이션
   const [consultationPartnerFilter, setConsultationPartnerFilter] = useState<string>("전체");
-  const updateConsultationStatusMutation = useMutation(api.inquiries.updateStatus);
+
 
   interface ContractFormType {
     ownerName: string;
@@ -6366,6 +6428,20 @@ export default function AdminPage() {
           {/* ==========================================
               MENU: 1. DASHBOARD (Edu-Center SaaS Dashboard Inspired)
              ========================================== */}
+          {!hqUntil && ["dashboard","consultation","landing","analytics"].includes(currentMenu) && (
+            <section className="rounded-xl bg-white border border-amber-300 p-5 space-y-3 text-sm" role="status">
+              <h2 className="font-black">본사 상담 관리 인증</h2>
+              <p>{hqNotice}</p>
+              {!hqDevice ? <button type="button" className="rounded-lg bg-amber-400 px-4 py-2 font-bold" onClick={requestHq}>이 브라우저 승인 요청</button> : (
+                <>
+                  <p>본사 운영 담당자에게 아래 기기 확인값을 전달하세요. 담당자가 Convex 운영 환경의 inquiries → approveDevice에서 digest로 등록하면 이 브라우저에서만 최대 7일간 상담을 관리할 수 있습니다. 로그아웃하면 승인이 해제됩니다.</p>
+                  <code className="select-all block break-all rounded bg-slate-100 p-3">{hqDevice}</code>
+                  <button type="button" onClick={()=>refreshHq()} className="rounded-lg bg-amber-400 px-4 py-2 font-bold">승인 확인</button>
+                </>
+              )}
+            </section>
+          )}
+          {hqUntil > 0 && currentMenu==="consultation" && <p className="text-xs">본사 인증 만료 예정 {new Date(hqUntil).toLocaleString("ko-KR")}</p>}
           {currentMenu === "dashboard" && (
             <div className="space-y-6 animate-fadeIn">
               
@@ -6481,7 +6557,7 @@ export default function AdminPage() {
                     </div>
                   </div>
                   <strong className="text-3xl font-black text-[#1E1B18] block mb-1">
-                    {consultations.length.toLocaleString()} <span className="text-sm font-bold text-neutral-400">건</span>
+                    {hqUntil ? consultations.length.toLocaleString() : "인증 필요"} <span className="text-sm font-bold text-neutral-400">건</span>
                   </strong>
                   <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-600">
                     <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-100">+15.2%</span>
@@ -9951,7 +10027,7 @@ export default function AdminPage() {
           {/* ==========================================
               MENU: 6.5. CONSULTATION INQUIRIES MANAGEMENT
              ========================================== */}
-          {currentMenu === "consultation" && (
+          {hqUntil > 0 && currentMenu === "consultation" && (
             <div className="space-y-6">
               
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -10145,7 +10221,7 @@ export default function AdminPage() {
           {/* ==========================================
               MENU: 6.8. HOMEPAGE ANALYTICS MANAGEMENT
              ========================================== */}
-          {currentMenu === "analytics" && (
+          {hqUntil > 0 && currentMenu === "analytics" && (
             <div className="space-y-6">
               {/* Header */}
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
