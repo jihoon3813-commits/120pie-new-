@@ -2,7 +2,13 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 export default defineSchema({
+  pieHqAdmin: defineTable({
+    login: v.string(), salt: v.string(), verifier: v.string(), version: v.number(),
+    attempts: v.number(), windowStart: v.number(),
+  }),
   pieHqSessions: defineTable({
+    version: v.optional(v.number()),
+    setup: v.optional(v.boolean()),
     digest: v.string(), expiresAt: v.number(),
   }).index("by_digest", ["digest"]).index("by_expiry", ["expiresAt"]),
   pieMetaReceipts: defineTable({
