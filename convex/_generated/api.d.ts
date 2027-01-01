@@ -17,6 +17,8 @@ import type * as deliveryCredentials from "../deliveryCredentials.js";
 import type * as discord from "../discord.js";
 import type * as floatings from "../floatings.js";
 import type * as gallery from "../gallery.js";
+import type * as hqPassword from "../hqPassword.js";
+import type * as hqSessions from "../hqSessions.js";
 import type * as http from "../http.js";
 import type * as inquiries from "../inquiries.js";
 import type * as instagram from "../instagram.js";
@@ -52,6 +54,8 @@ declare const fullApi: ApiFromModules<{
   discord: typeof discord;
   floatings: typeof floatings;
   gallery: typeof gallery;
+  hqPassword: typeof hqPassword;
+  hqSessions: typeof hqSessions;
   http: typeof http;
   inquiries: typeof inquiries;
   instagram: typeof instagram;
