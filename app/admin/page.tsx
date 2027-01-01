@@ -834,11 +834,217 @@ async function hqRequest(action:string, fields:Record<string,unknown>={}) {
     body:JSON.stringify({...fields,action}),
   });
   if (r.status===401 && action==="list") return null;
-  if (!r.ok) throw new Error("본사 상담 인증을 확인하세요.");
+  if (r.status===429) throw new Error("로그인 시도가 많습니다. 1분 후 다시 시도해 주세요.");
+  if (r.status===401) throw new Error("아이디 또는 비밀번호를 확인해 주세요.");
+  if (r.status===400) throw new Error("아이디와 비밀번호 형식을 확인해 주세요. 새 비밀번호는 12자 이상이어야 합니다.");
+  if (!r.ok) throw new Error("서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.");
   return r.json();
 }
 
+type SessionInfo = {mode:"signedIn"; login:string; expiresAt:number};
+
 export default function AdminPage() {
+  const [checkingAuth,setCheckingAuth] = useState(true);
+  const [account,setAccount] = useState<SessionInfo | null>(null);
+  const [setup,setSetup] = useState(false);
+  const [pending,setPending] = useState(false);
+  const [busy,setBusy] = useState(false);
+  const [loginId,setLoginId] = useState("");
+  const [loginPw,setLoginPw] = useState("");
+  const [confirmation,setConfirmation] = useState("");
+  const [loginError,setLoginError] = useState<string | null>(null);
+  const [toastMessage,setToastMessage] = useState("");
+  const onExpired = React.useCallback(() => {
+    setAccount(null);
+    setToastMessage("");
+    setLoginError("로그인이 만료되었습니다. 다시 로그인해 주세요.");
+  },[]);
+  const accept = (next:SessionInfo) => {
+    setAccount(next);
+    setSetup(false);
+    setPending(false);
+    setLoginPw("");
+    setConfirmation("");
+    setLoginError(null);
+    setToastMessage("");
+    try {
+      for (const key of ["120_admin_pw","120_admin_logged_in","120_admin_id"]) localStorage.removeItem(key);
+    } catch { /* Private browsing can disable local storage. */ }
+  };
+  useEffect(()=>{
+    let stopped = false;
+    hqRequest("session").then(state=>{
+      if (stopped) return;
+      if (state.mode === "signedIn") accept(state);
+      if (state.mode === "pending") setPending(true);
+      if (state.mode === "setup") {
+        setSetup(true);
+        try { setLoginId(localStorage.getItem("120_admin_id") || "admin"); } catch { setLoginId("admin"); }
+      }
+    }).catch(()=>{
+      if (!stopped) setLoginError("계정 정보를 불러오지 못했습니다. 새로고침해 주세요.");
+    }).finally(()=>{ if (!stopped) setCheckingAuth(false); });
+    return ()=>{stopped=true;};
+  },[]);
+  useEffect(()=>{
+    if (!account) return;
+    const timer = window.setTimeout(onExpired, Math.max(0,account.expiresAt-Date.now()));
+    const onStorage = (event:StorageEvent) => { if (event.key === "120_hq_logout") onExpired(); };
+    const onShow = (event:PageTransitionEvent) => { if (event.persisted) window.location.reload(); };
+    window.addEventListener("storage",onStorage);
+    window.addEventListener("pageshow",onShow);
+    return ()=>{
+      window.clearTimeout(timer);
+      window.removeEventListener("storage",onStorage);
+      window.removeEventListener("pageshow",onShow);
+    };
+  },[account,onExpired]);
+  const handleLoginSubmit = async (e:React.FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    if (setup && confirmation !== loginPw) return setLoginError("새 비밀번호가 일치하지 않습니다.");
+    setLoginError(null);
+    setToastMessage("");
+    setBusy(true);
+    try {
+      accept(await hqRequest(setup ? "setup" : "login", {login:loginId.trim(),password:loginPw}));
+    } catch (e) {
+      setLoginError(e instanceof Error ? e.message : "로그인을 완료하지 못했습니다.");
+    } finally { setBusy(false); }
+  };
+  const handleLogout = async () => {
+    setAccount(null);
+    setLoginError(null);
+    setBusy(true);
+    try { localStorage.setItem("120_hq_logout",String(Date.now())); } catch {}
+    try {
+      await hqRequest("logout");
+      setToastMessage("로그아웃했습니다.");
+    } catch {
+      setLoginError("서버 로그아웃을 확인하지 못했습니다. 공용 PC에서는 브라우저를 닫아 주세요.");
+    } finally { setBusy(false); }
+  };
+  if (checkingAuth) {
+    return (
+      <div id="admin-portal" className="h-screen bg-[#0B0F17] flex flex-col items-center justify-center font-bold text-white gap-4">
+        <div className="w-10 h-10 border-3 border-[#FF6B4A] border-t-transparent rounded-full animate-spin"></div>
+        <span className="text-xs font-black tracking-widest text-slate-300">인증 상태 확인 중...</span>
+      </div>
+    );
+  }
+
+  if (!account) {
+    return (
+      <div id="admin-portal" className="min-h-screen w-screen bg-[#0B0F17] text-white flex flex-col font-sans select-none antialiased justify-center items-center p-4 relative overflow-hidden">
+        {/* Soft Warm Ambient Yellow Glow */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: "radial-gradient(circle at 50% 30%, rgba(254, 212, 34, 0.12) 0%, rgba(11, 15, 23, 0) 70%)"
+          }}
+        />
+
+        {toastMessage && (
+          <div className="fixed bottom-6 right-6 z-[150] bg-[#FED422] text-[#0F172A] px-5 py-3.5 rounded-lg font-black text-sm shadow-[0_8px_30px_rgba(254,212,34,0.3)] flex items-center gap-2.5 animate-bounce">
+            <CheckCircle2 size={18} className="text-[#0F172A]" />
+            {toastMessage}
+          </div>
+        )}
+
+        <div className="max-w-md w-full bg-slate-900/80 backdrop-blur-xl border border-slate-700/60 rounded-lg p-8 sm:p-10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] space-y-7 relative overflow-hidden text-left z-10">
+          {/* Top Yellow Brand Accent Line */}
+          <div className="absolute top-0 left-0 right-0 h-2 bg-[#FED422]" />
+
+          <div className="text-center space-y-3.5 pt-2">
+            {/* Prominent Large Brand Logo */}
+            <div className="flex justify-center mb-1">
+              <img
+                src="https://res.cloudinary.com/lyjyvy54/image/upload/f_auto,q_auto/v1784533894/Group_1_4_jl4rlr.png"
+                alt="120PIE 로고"
+                className="h-10 sm:h-12 w-auto object-contain drop-shadow-md"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">120PIE HEAD OFFICE</h2>
+              <span className="inline-block text-xs font-black text-[#0F172A] bg-[#FED422] px-4 py-1 rounded-md shadow-2xs">
+                통합 본사 어드민 포털
+              </span>
+            </div>
+
+            <p className="text-xs text-slate-400 font-semibold leading-relaxed max-w-xs mx-auto">
+              {setup ? "처음 한 번만 본사 계정을 설정하세요. 이후 모든 PC에서 이 계정으로 로그인할 수 있습니다." :
+               pending ? "본사 계정 설정을 기다리고 있습니다. 계정 설정이 끝나면 새로고침해 주세요." :
+               "본사 관리자 계정으로 로그인하세요."}
+            </p>
+          </div>
+
+          {pending ? <button type="button" onClick={()=>window.location.reload()} className="w-full py-4 rounded-lg bg-[#FED422] text-slate-950 font-bold">새로고침</button> :
+          <form onSubmit={handleLoginSubmit} className="space-y-4 pt-1">
+            {loginError && (
+              <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-lg p-3.5 text-xs font-bold flex items-center gap-2">
+                <AlertCircle size={16} className="shrink-0 text-rose-400" />
+                <span>{loginError}</span>
+              </div>
+            )}
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-black text-slate-200 block">본사 관리자 ID</label>
+              <input
+                type="text"
+                placeholder="관리자 ID를 입력하세요"
+                value={loginId} autoComplete="username" maxLength={80} name="username"
+                onChange={(e) => setLoginId(e.target.value)}
+                required
+                className="w-full bg-slate-800/60 border border-slate-700/80 rounded-lg px-4 py-3.5 text-xs sm:text-sm text-white placeholder-slate-500 font-extrabold focus:outline-none focus:border-[#FED422] focus:ring-2 focus:ring-[#FED422]/30 transition-all"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-black text-slate-200 block">{setup ? "새 비밀번호 (12자 이상)" : "비밀번호"}</label>
+              <input
+                type="password"
+                placeholder="비밀번호를 입력하세요"
+                value={loginPw} name="password" minLength={setup ? 12 : undefined} maxLength={256} autoComplete={setup ? "new-password" : "current-password"}
+                onChange={(e) => setLoginPw(e.target.value)}
+                required
+                className="w-full bg-slate-800/60 border border-slate-700/80 rounded-lg px-4 py-3.5 text-xs sm:text-sm text-white placeholder-slate-500 font-extrabold focus:outline-none focus:border-[#FED422] focus:ring-2 focus:ring-[#FED422]/30 transition-all"
+              />
+            </div>
+
+            {setup && <div className="space-y-1.5">
+              <label htmlFor="confirm-password" className="text-xs font-black text-slate-200 block">새 비밀번호 확인</label>
+              <input id="confirm-password" type="password" autoComplete="new-password" required minLength={12} maxLength={256}
+                placeholder="새 비밀번호를 한 번 더 입력하세요" value={confirmation} onChange={e=>setConfirmation(e.target.value)}
+                className="w-full bg-slate-800/60 border border-slate-700/80 rounded-lg px-4 py-3.5 text-sm text-white focus:ring-2 focus:ring-[#FED422]/30" />
+            </div>}
+            <button
+              disabled={busy} type="submit"
+              className="w-full py-4 bg-[#FED422] hover:bg-[#e6be1f] text-[#0F172A] text-sm sm:text-base font-black rounded-lg transition-all shadow-lg shadow-[#FED422]/20 flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99] mt-2"
+            >
+              <span>{busy ? "확인 중…" : setup ? "본사 계정 설정 후 로그인" : "로그인"}</span>
+              <ArrowRight size={18} className="text-[#0F172A]" />
+            </button>
+          </form>}
+
+          <div className="text-center pt-2">
+            <Link href="/" className="text-xs text-slate-400 hover:text-white font-bold transition-colors inline-flex items-center gap-1.5">
+              <ArrowLeft size={13} />
+              <span>메인 랜딩 페이지로 돌아가기</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+
+  return <AdminWorkspace login={account.login} handleLogout={handleLogout} onExpired={onExpired} onAccount={setAccount} />;
+}
+
+function AdminWorkspace({login,handleLogout,onExpired,onAccount}:{
+  login:string; handleLogout:()=>void; onExpired:()=>void; onAccount:(a:SessionInfo)=>void;
+}) {
   // Analytics State
   const [analyticsDateFilter, setAnalyticsDateFilter] = useState<string>("week");
   const [analyticsStartDate, setAnalyticsStartDate] = useState<string>("");
@@ -1241,48 +1447,6 @@ export default function AdminPage() {
   const analyticsEvents = convexAnalytics || [];
 
   // ==========================================
-  // HQ ADMIN AUTHENTICATION STATE & LOGIC
-  // ==========================================
-  const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
-  const [checkingAuth, setCheckingAuth] = useState<boolean>(true);
-  const [loginId, setLoginId] = useState<string>("");
-  const [loginPw, setLoginPw] = useState<string>("");
-  const [loginError, setLoginError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const logged = localStorage.getItem("120_admin_logged_in");
-      if (logged === "true") {
-        setIsLoggedIn(true);
-      }
-      setCheckingAuth(false);
-    }
-  }, []);
-
-  const handleLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoginError(null);
-    const storedAdminId = localStorage.getItem("120_admin_id") || "admin";
-    const storedAdminPw = localStorage.getItem("120_admin_pw") || "120pie";
-    if (loginId === storedAdminId && loginPw === storedAdminPw) {
-      localStorage.setItem("120_admin_logged_in", "true");
-      setIsLoggedIn(true);
-      triggerToast("최고 관리자 인증 성공. 환영합니다!");
-    } else {
-      setLoginError("아이디 또는 비밀번호가 잘못되었습니다.");
-    }
-  };
-
-  const handleLogout = (e?: React.MouseEvent) => {
-    if (e) e.preventDefault();
-    localStorage.removeItem("120_admin_logged_in");
-    lockHq();
-    setHqDevice("");
-    void hqRequest("logout").catch(()=>alert("본사 상담 서버 로그아웃을 확인하지 못했습니다. 로그아웃을 다시 시도해 주세요."));
-    setIsLoggedIn(false);
-    triggerToast("어드민 세션이 안전하게 종료되었습니다.");
-  };
-
   const [currentMenu, setCurrentMenu] = useState<string>("dashboard");
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const mainContentRef = useRef<HTMLElement | null>(null);
@@ -1316,52 +1480,35 @@ export default function AdminPage() {
   const [inquiries, setInquiries] = useState<Inquiry[]>([]);
   const [consultations, setConsultations] = useState<any[]>([]);
   const [selectedConsultation, setSelectedConsultation] = useState<any | null>(null);
-  const [hqDevice, setHqDevice] = useState("");
   const [hqUntil, setHqUntil] = useState(0);
-  const [hqNotice, setHqNotice] = useState("상담 권한 확인 중");
+  const [hqNotice, setHqNotice] = useState("상담 내역을 불러오고 있습니다.");
   const [hqNonce, refreshHq] = React.useReducer((n:number)=>n+1,0);
-  const hqSequence = useRef(0);
-  function lockHq(message="본사 상담 내역은 승인된 브라우저에서만 열립니다.") {
-    hqSequence.current++;
-    setConsultations([]);
-    setSelectedConsultation(null);
-    setHqUntil(0);
-    setHqNotice(message);
-  }
-  async function requestHq() {
-    try {
-      const data = await hqRequest("enroll");
-      if (!/^[a-f0-9]{64}$/.test(data.digest)) throw Error();
-      setHqDevice(data.digest);
-      refreshHq();
-    } catch { setHqNotice("기기 확인에 실패했습니다. 잠시 후 다시 시도해 주세요."); }
-  }
   useEffect(()=>{
-    if(!isLoggedIn) return;
-    let stopped=false;
+    let last = 0;
     const read = async () => {
-      const seq=++hqSequence.current;
+      const request = ++last;
       try {
-        const state=await hqRequest("list");
-        if(stopped || seq!==hqSequence.current) return;
-        if(!state || !Array.isArray(state.rows) || !(state.expiresAt>Date.now())) {
-          lockHq(); return;
+        const state = await hqRequest("list");
+        if (request !== last) return;
+        if (!state || !Array.isArray(state.rows) || !(state.expiresAt > Date.now())) {
+          onExpired();
+          return;
         }
-        setHqDevice(""); setConsultations(state.rows); setHqUntil(state.expiresAt);
+        setConsultations(state.rows);
+        setHqUntil(state.expiresAt);
       } catch {
-        if (!stopped && seq===hqSequence.current) lockHq("상담 서버 연결을 확인한 후 다시 시도해 주세요.");
+        if (request !== last) return;
+        setConsultations([]);
+        setSelectedConsultation(null);
+        setHqUntil(0);
+        setHqNotice("상담 서버 연결을 확인한 뒤 다시 시도해 주세요.");
       }
     };
     void read();
-    const tick=window.setInterval(read,hqDevice ? 10000 : 60000);
+    const timer = window.setInterval(read,60000);
     window.addEventListener("focus",read);
-    return ()=>{stopped=true; window.clearInterval(tick); window.removeEventListener("focus",read);};
-  },[isLoggedIn,hqNonce,hqDevice]);
-  useEffect(()=>{
-    if(!hqUntil) return;
-    const timer=window.setTimeout(()=>lockHq("본사 인증이 만료되었습니다."),Math.max(0,hqUntil-Date.now()));
-    return ()=>window.clearTimeout(timer);
-  },[hqUntil]);
+    return () => { last++; window.clearInterval(timer); window.removeEventListener("focus",read); };
+  },[hqNonce,onExpired]);
   const deleteConsultationMutation = async (v:{_id:string}) => {
     await hqRequest("delete",v); refreshHq();
   };
@@ -2530,7 +2677,9 @@ export default function AdminPage() {
   // Settings & Status Management States
   const [deliveryStatuses, setDeliveryStatuses] = useState<string[]>(["주문완료", "입금확인완료", "배송준비중", "배송중", "배송완료"]);
   const [newStatusName, setNewStatusName] = useState<string>("");
-  const [adminIdSetting, setAdminIdSetting] = useState<string>("admin");
+  const [adminIdSetting, setAdminIdSetting] = useState(login);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [accountBusy,setAccountBusy] = useState(false);
   const [adminPwSetting, setAdminPwSetting] = useState<string>("");
   const [adminPwSettingConfirm, setAdminPwSettingConfirm] = useState<string>("");
   const [naverClientIdSetting, setNaverClientIdSetting] = useState<string>("");
@@ -2581,8 +2730,6 @@ export default function AdminPage() {
         ds.splice(1, 0, "입금확인완료");
       }
       setDeliveryStatuses(ds);
-      const storedAdminId = localStorage.getItem("120_admin_id") || "admin";
-      setAdminIdSetting(storedAdminId);
       const storedNaverKey = localStorage.getItem("120_naver_client_id") || "";
       setNaverClientIdSetting(storedNaverKey);
       const storedTerms = localStorage.getItem("120_terms_of_use") || DEFAULT_TERMS;
@@ -5004,23 +5151,32 @@ export default function AdminPage() {
   };
 
   // ==========================================
-  const handleUpdateAdminAccount = (e: React.FormEvent) => {
+  const handleUpdateAdminAccount = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!adminIdSetting) {
-      alert("관리자 ID를 입력해 주세요.");
-      return;
+    if (accountBusy) return;
+    const nextLogin = adminIdSetting.trim();
+    if (!nextLogin || !currentPassword) return alert("관리자 ID와 현재 비밀번호를 입력해 주세요.");
+    if (adminPwSetting !== adminPwSettingConfirm) return alert("새 비밀번호가 일치하지 않습니다.");
+    if (!adminPwSetting && nextLogin === login) return alert("변경할 ID나 비밀번호를 입력해 주세요.");
+    if (!confirm("계정 정보를 변경하면 다른 PC에서 로그인한 세션이 종료됩니다. 저장할까요?")) return;
+    setAccountBusy(true);
+    try {
+      const account = await hqRequest("change", {
+        login:nextLogin, password:currentPassword,
+        ...(adminPwSetting ? {nextPassword:adminPwSetting} : {}),
+      });
+      onAccount(account);
+      setAdminIdSetting(account.login);
+      setAdminPwSetting("");
+      setAdminPwSettingConfirm("");
+      refreshHq();
+      triggerToast("본사 관리자 계정이 변경되었습니다.");
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "저장하지 못했습니다. 다시 시도해 주세요.");
+    } finally {
+      setCurrentPassword("");
+      setAccountBusy(false);
     }
-    if (adminPwSetting) {
-      if (adminPwSetting !== adminPwSettingConfirm) {
-        alert("새 비밀번호와 비밀번호 확인이 일치하지 않습니다.");
-        return;
-      }
-      localStorage.setItem("120_admin_pw", adminPwSetting);
-    }
-    localStorage.setItem("120_admin_id", adminIdSetting);
-    setAdminPwSetting("");
-    setAdminPwSettingConfirm("");
-    triggerToast("본사 최고 관리자 계정 정보가 성공적으로 변경되었습니다.");
   };
 
   const handleUpdateNaverClientId = (e: React.FormEvent) => {
@@ -5850,111 +6006,6 @@ export default function AdminPage() {
     };
   }, [selectedDateEvents, selectedAnalyticsDate, partnerLookupMap]);
 
-  if (checkingAuth) {
-    return (
-      <div id="admin-portal" className="h-screen bg-[#0B0F17] flex flex-col items-center justify-center font-bold text-white gap-4">
-        <div className="w-10 h-10 border-3 border-[#FF6B4A] border-t-transparent rounded-full animate-spin"></div>
-        <span className="text-xs font-black tracking-widest text-slate-300">인증 상태 확인 중...</span>
-      </div>
-    );
-  }
-
-  if (!isLoggedIn) {
-    return (
-      <div id="admin-portal" className="min-h-screen w-screen bg-[#0B0F17] text-white flex flex-col font-sans select-none antialiased justify-center items-center p-4 relative overflow-hidden">
-        {/* Soft Warm Ambient Yellow Glow */}
-        <div 
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            background: "radial-gradient(circle at 50% 30%, rgba(254, 212, 34, 0.12) 0%, rgba(11, 15, 23, 0) 70%)"
-          }}
-        />
-
-        {toastMessage && (
-          <div className="fixed bottom-6 right-6 z-[150] bg-[#FED422] text-[#0F172A] px-5 py-3.5 rounded-lg font-black text-sm shadow-[0_8px_30px_rgba(254,212,34,0.3)] flex items-center gap-2.5 animate-bounce">
-            <CheckCircle2 size={18} className="text-[#0F172A]" />
-            {toastMessage}
-          </div>
-        )}
-        
-        <div className="max-w-md w-full bg-slate-900/80 backdrop-blur-xl border border-slate-700/60 rounded-lg p-8 sm:p-10 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] space-y-7 relative overflow-hidden text-left z-10">
-          {/* Top Yellow Brand Accent Line */}
-          <div className="absolute top-0 left-0 right-0 h-2 bg-[#FED422]" />
-          
-          <div className="text-center space-y-3.5 pt-2">
-            {/* Prominent Large Brand Logo */}
-            <div className="flex justify-center mb-1">
-              <img
-                src="https://res.cloudinary.com/lyjyvy54/image/upload/f_auto,q_auto/v1784533894/Group_1_4_jl4rlr.png"
-                alt="120PIE 로고"
-                className="h-10 sm:h-12 w-auto object-contain drop-shadow-md"
-              />
-            </div>
-            
-            <div className="space-y-1.5">
-              <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">120PIE HEAD OFFICE</h2>
-              <span className="inline-block text-xs font-black text-[#0F172A] bg-[#FED422] px-4 py-1 rounded-md shadow-2xs">
-                통합 본사 어드민 포털
-              </span>
-            </div>
-            
-            <p className="text-xs text-slate-400 font-semibold leading-relaxed max-w-xs mx-auto">
-              본 시스템은 120겹파이 가맹본부 관리자용 전용 제어 시스템입니다. 인가된 본사 계정으로 로그인해 주세요.
-            </p>
-          </div>
-
-          <form onSubmit={handleLoginSubmit} className="space-y-4 pt-1">
-            {loginError && (
-              <div className="bg-rose-500/10 border border-rose-500/30 text-rose-400 rounded-lg p-3.5 text-xs font-bold flex items-center gap-2">
-                <AlertCircle size={16} className="shrink-0 text-rose-400" />
-                <span>{loginError}</span>
-              </div>
-            )}
-            
-            <div className="space-y-1.5">
-              <label className="text-xs font-black text-slate-200 block">본사 관리자 ID</label>
-              <input
-                type="text"
-                placeholder="관리자 ID를 입력하세요"
-                value={loginId}
-                onChange={(e) => setLoginId(e.target.value)}
-                required
-                className="w-full bg-slate-800/60 border border-slate-700/80 rounded-lg px-4 py-3.5 text-xs sm:text-sm text-white placeholder-slate-500 font-extrabold focus:outline-none focus:border-[#FED422] focus:ring-2 focus:ring-[#FED422]/30 transition-all"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs font-black text-slate-200 block">보안 비밀번호</label>
-              <input
-                type="password"
-                placeholder="비밀번호를 입력하세요"
-                value={loginPw}
-                onChange={(e) => setLoginPw(e.target.value)}
-                required
-                className="w-full bg-slate-800/60 border border-slate-700/80 rounded-lg px-4 py-3.5 text-xs sm:text-sm text-white placeholder-slate-500 font-extrabold focus:outline-none focus:border-[#FED422] focus:ring-2 focus:ring-[#FED422]/30 transition-all"
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-4 bg-[#FED422] hover:bg-[#e6be1f] text-[#0F172A] text-sm sm:text-base font-black rounded-lg transition-all shadow-lg shadow-[#FED422]/20 flex items-center justify-center gap-2 cursor-pointer border-0 active:scale-[0.99] mt-2"
-            >
-              <span>로그인 완료</span>
-              <ArrowRight size={18} className="text-[#0F172A]" />
-            </button>
-          </form>
-
-          <div className="text-center pt-2">
-            <Link href="/" className="text-xs text-slate-400 hover:text-white font-bold transition-colors inline-flex items-center gap-1.5">
-              <ArrowLeft size={13} />
-              <span>메인 랜딩 페이지로 돌아가기</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
   // Product Real-time Filtered List Calculation
   const filteredProducts = (products || []).filter((p) => {
     if (!p) return false;
@@ -6430,18 +6481,10 @@ export default function AdminPage() {
              ========================================== */}
           {!hqUntil && ["dashboard","consultation","landing","analytics"].includes(currentMenu) && (
             <section className="rounded-xl bg-white border border-amber-300 p-5 space-y-3 text-sm" role="status">
-              <h2 className="font-black">본사 상담 관리 인증</h2>
               <p>{hqNotice}</p>
-              {!hqDevice ? <button type="button" className="rounded-lg bg-amber-400 px-4 py-2 font-bold" onClick={requestHq}>이 브라우저 승인 요청</button> : (
-                <>
-                  <p>본사 운영 담당자에게 아래 기기 확인값을 전달하세요. 담당자가 Convex 운영 환경의 inquiries → approveDevice에서 digest로 등록하면 이 브라우저에서만 최대 7일간 상담을 관리할 수 있습니다. 로그아웃하면 승인이 해제됩니다.</p>
-                  <code className="select-all block break-all rounded bg-slate-100 p-3">{hqDevice}</code>
-                  <button type="button" onClick={()=>refreshHq()} className="rounded-lg bg-amber-400 px-4 py-2 font-bold">승인 확인</button>
-                </>
-              )}
+              <button type="button" className="rounded-lg bg-amber-400 px-4 py-2 font-bold" onClick={()=>refreshHq()}>다시 불러오기</button>
             </section>
           )}
-          {hqUntil > 0 && currentMenu==="consultation" && <p className="text-xs">본사 인증 만료 예정 {new Date(hqUntil).toLocaleString("ko-KR")}</p>}
           {currentMenu === "dashboard" && (
             <div className="space-y-6 animate-fadeIn">
               
@@ -6557,7 +6600,7 @@ export default function AdminPage() {
                     </div>
                   </div>
                   <strong className="text-3xl font-black text-[#1E1B18] block mb-1">
-                    {hqUntil ? consultations.length.toLocaleString() : "인증 필요"} <span className="text-sm font-bold text-neutral-400">건</span>
+                    {hqUntil ? consultations.length.toLocaleString() : "조회 중"} <span className="text-sm font-bold text-neutral-400">건</span>
                   </strong>
                   <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-600">
                     <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-100">+15.2%</span>
@@ -12598,7 +12641,7 @@ export default function AdminPage() {
                       <label className="text-xs font-extrabold text-[#0F172A]">관리자 ID *</label>
                       <input 
                         type="text"
-                        value={adminIdSetting}
+                        value={adminIdSetting} autoComplete="username" maxLength={80}
                         onChange={(e) => setAdminIdSetting(e.target.value)}
                         required
                         className="w-full bg-[#F1F4F8] border-0 rounded-lg px-4 py-3 text-xs font-extrabold text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-amber-500/20 transition-all outline-none shadow-2xs"
@@ -12606,11 +12649,17 @@ export default function AdminPage() {
                     </div>
                     
                     <div className="space-y-2">
-                      <label className="text-xs font-extrabold text-[#0F172A]">새 비밀번호 (미입력 시 기존 비밀번호 유지)</label>
+                      <label htmlFor="hq-current" className="text-xs font-extrabold text-[#0F172A]">현재 비밀번호 *</label>
+                      <input id="hq-current" type="password" autoComplete="current-password" required maxLength={256}
+                        value={currentPassword} onChange={e=>setCurrentPassword(e.target.value)}
+                        className="w-full bg-[#F1F4F8] rounded-lg px-4 py-3 text-xs font-extrabold focus:ring-2 focus:ring-amber-500/20" />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="text-xs font-extrabold text-[#0F172A]">새 비밀번호 (12자 이상, 비워두면 기존 비밀번호 유지)</label>
                       <input 
                         type="password"
                         placeholder="새 비밀번호 입력"
-                        value={adminPwSetting}
+                        value={adminPwSetting} minLength={12} maxLength={256} autoComplete="new-password"
                         onChange={(e) => setAdminPwSetting(e.target.value)}
                         className="w-full bg-[#F1F4F8] border-0 rounded-lg px-4 py-3 text-xs font-extrabold text-[#0F172A] placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-amber-500/20 transition-all outline-none shadow-2xs"
                       />
@@ -12621,14 +12670,14 @@ export default function AdminPage() {
                       <input 
                         type="password"
                         placeholder="새 비밀번호 동일 입력"
-                        value={adminPwSettingConfirm}
+                        value={adminPwSettingConfirm} minLength={12} maxLength={256} autoComplete="new-password"
                         onChange={(e) => setAdminPwSettingConfirm(e.target.value)}
                         className="w-full bg-[#F1F4F8] border-0 rounded-lg px-4 py-3 text-xs font-extrabold text-[#0F172A] placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-amber-500/20 transition-all outline-none shadow-2xs"
                       />
                     </div>
 
                     <button
-                      type="submit"
+                      disabled={accountBusy} type="submit"
                       className="w-full py-3.5 bg-[#FED422] hover:bg-[#e5be1f] text-[#0F172A] font-black text-xs rounded-lg transition-all shadow-2xs flex items-center justify-center gap-1.5 border-0 active:scale-95 cursor-pointer"
                     >
                       <Check size={14} />
