@@ -1,4 +1,3 @@
-import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { ConvexHttpClient } from "convex/browser";
 import { api } from "@/convex/_generated/api";
@@ -11,7 +10,7 @@ const json = (data: unknown, status = 200) => NextResponse.json(data, {
 });
 function attach(res: NextResponse, token: string) {
   res.cookies.set(COOKIE, token, {httpOnly:true, secure:true, sameSite:"strict",
-    path:"/", maxAge:token ? 7*86400 : 0});
+    path:"/", ...(token ? {} : {maxAge:0})});
   return res;
 }
 
@@ -33,10 +32,17 @@ export async function POST(req: NextRequest) {
       if (hqToken) await db.mutation(api.inquiries.signOut, {hqToken});
       return attach(json({ok:true}),"");
     }
-    if (action === "enroll") {
-      const device = hqToken || randomBytes(32).toString("hex");
-      const digest = createHash("sha256").update(device).digest("hex");
-      return attach(json({digest}),device);
+    if (action === "session") return json(await db.query(api.hqSessions.state, {hqToken}));
+    if (action === "login" || action === "setup" || action === "change") {
+      if (typeof data.login !== "string" || typeof data.password !== "string" ||
+          (data.nextPassword !== undefined && typeof data.nextPassword !== "string"))
+        return json({error:"format"},400);
+      const result = await db.action(api.hqPassword.authenticate, {
+        operation:action, login:data.login, password:data.password, hqToken,
+        ...(data.nextPassword !== undefined ? {nextPassword:data.nextPassword} : {}),
+      });
+      if ("error" in result) return json(result,result.error === "limited" ? 429 : result.error === "format" ? 400 : 401);
+      return attach(json({mode:"signedIn", login:result.login, expiresAt:result.expiresAt}),result.token);
     }
     if (!hqToken) return json({},401);
     if (action === "list") {
