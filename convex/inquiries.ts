@@ -1,61 +1,26 @@
-import { internalMutation, query, mutation } from "./_generated/server";
+import { query, mutation } from "./_generated/server";
+import type { QueryCtx } from "./_generated/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-
-// The private browser cookie never appears in the approval request.
-// Issue grants only through the authenticated Convex dashboard (internal).
-async function device(ctx: any, token?: string) {
-  if (!token || !/^[0-9a-f]{64}$/.test(token)) return null;
-  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
-  const digest = Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, "0")).join("");
-  return await ctx.db.query("pieHqSessions")
-    .withIndex("by_digest", (q:any) => q.eq("digest", digest)).unique();
-}
-
-export const approveDevice = internalMutation({
-  args: { digest: v.string() },
-  handler: async (ctx, {digest}) => {
-    if (!/^[0-9a-f]{64}$/.test(digest)) throw Error("Invalid device identifier");
-    const now = Date.now();
-    const expired = await ctx.db.query("pieHqSessions")
-      .withIndex("by_expiry", q=>q.lte("expiresAt", now)).take(50);
-    for (const old of expired) await ctx.db.delete(old._id);
-    const existing = await ctx.db.query("pieHqSessions")
-      .withIndex("by_digest", q=>q.eq("digest",digest)).unique();
-    if (existing) return {expiresAt:existing.expiresAt};
-    const expiresAt = now + 7 * 86400000;
-    await ctx.db.insert("pieHqSessions", {digest, expiresAt});
-    return {expiresAt};
-  },
-});
-
-export const revokeDevice = internalMutation({
-  args: {digest: v.string()},
-  handler: async (ctx, {digest}) => {
-    const grant = await ctx.db.query("pieHqSessions")
-      .withIndex("by_digest", q=>q.eq("digest",digest)).unique();
-    if (grant) await ctx.db.delete(grant._id);
-  },
-});
+import { activeSession, lookupSession } from "./hqSessions";
 
 export const signOut = mutation({
   args: {hqToken: v.string()},
   handler: async (ctx, {hqToken}) => {
-    const grant = await device(ctx, hqToken);
+    const grant = await lookupSession(ctx, hqToken);
     if (grant) await ctx.db.delete(grant._id);
   },
 });
 
-async function authorized(ctx: any, token?: string) {
-  const grant = await device(ctx, token);
-  return !!grant && grant.expiresAt > Date.now();
+async function authorized(ctx: QueryCtx, token?: string) {
+  return !!(await activeSession(ctx, token));
 }
 
 export const list = query({
   args: {hqToken:v.optional(v.string())},
-  handler: async (ctx: any, {hqToken}) => {
-    const grant = await device(ctx, hqToken);
-    if (!grant || grant.expiresAt <= Date.now()) return null;
+  handler: async (ctx, {hqToken}) => {
+    const grant = await activeSession(ctx, hqToken);
+    if (!grant) return null;
     return {expiresAt:grant.expiresAt, rows:await ctx.db.query("inquiries").collect()};
   },
 });
